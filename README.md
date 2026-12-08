@@ -1,0 +1,13 @@
+# Lumi — the hover robot
+
+A 3D robot built from scratch in **raw WebGL** (no three.js, no libraries) for a Computer Graphics course project.
+
+- The whole scene — robot, ground plane, skyline, shadows and the glowing light — is drawn with hand-written shaders and matrices.
+- The robot is built from separate parts (head, body, upper arms, forearms, thighs, shins, feet), and each joint has its own transformation matrix: head turn, arms up/down, elbows, legs, knees, whole-robot turn.
+- A square is drawn the way WebGL requires it: **two triangles** sharing a diagonal.
+- **T** runs the transformation demo (translation / rotation / scaling, with the live 4x4 matrix), **M** shows the square built from two triangles, **V** plays the cinematic camera.
+- Size controls scale the head, arms, legs, body or the whole robot at runtime.
+
+Controls: WASD to move, mouse drag to orbit, wheel to zoom, Q/E to turn the camera, Space to dance, C to change the light colour, H to hide the panel.
+
+Open `index.html` in Chrome (or any WebGL-capable browser). No server or build step needed.
