@@ -1,5 +1,7 @@
 # Lumi — the hover robot
 
+Live demo: https://lumi-robot.onrender.com
+
 A 3D robot built from scratch in **raw WebGL** (no three.js, no libraries) for a Computer Graphics course project.
 
 - The whole scene — robot, ground plane, skyline, shadows and the glowing light — is drawn with hand-written shaders and matrices.
