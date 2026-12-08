@@ -1,0 +1,260 @@
+/* ==========================================================================
+   Lumi - style sheet
+   Only the interface is styled here. Everything you see inside the arena
+   (robot, floor, sky, glow) is drawn by WebGL in script.js.
+   ========================================================================== */
+
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: #05070f;
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  color: #dbe9ff;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* the canvas stops where the button dock starts, so the buttons really are
+   "under the display" and never cover the robot */
+#glcanvas {
+  position: fixed; top: 0; left: 0; right: 0;
+  bottom: var(--dock-h, 170px);
+  width: 100%; height: auto; display: block;
+}
+
+/* ---------------------------- controls panel ---------------------------- */
+#hud {
+  position: fixed; top: 18px; left: 18px; padding: 14px 18px 12px;
+  background: linear-gradient(160deg, rgba(12, 20, 44, .82), rgba(8, 12, 28, .72));
+  border: 1px solid rgba(96, 214, 255, .28);
+  border-radius: 14px;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(140, 230, 255, .12);
+  /* backdrop-filter removed: it renders as a black box in some browsers */
+  font-size: 13px; line-height: 1.5;
+  transition: opacity .25s ease, transform .25s ease;
+  user-select: none;
+}
+#hud.hidden { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+
+#hud h1 {
+  margin: 0 0 10px; font-size: 21px; letter-spacing: 6px; font-weight: 700;
+  color: #8ef3ff; text-shadow: 0 0 18px rgba(90, 230, 255, .55);
+}
+#hud h1 span {
+  display: block; font-size: 10px; letter-spacing: 3px; font-weight: 400;
+  color: #7d94b8; text-transform: uppercase; margin-top: 2px;
+}
+#hud ul { margin: 0; padding: 0; list-style: none; }
+#hud li { margin: 3px 0; color: #a9bedb; white-space: nowrap; }
+#hud li span { margin-left: 6px; }
+#hud li.key span { color: #ffd79a; }
+#hud li.key kbd { border-color: rgba(255, 200, 120, .45); color: #ffd79a; }
+
+kbd {
+  display: inline-block; min-width: 12px; padding: 1px 6px; margin-right: 3px;
+  font: 600 11px/1.5 "Consolas", "Courier New", monospace;
+  color: #cdeaff; text-align: center;
+  background: rgba(120, 200, 255, .09);
+  border: 1px solid rgba(120, 200, 255, .30);
+  border-radius: 5px;
+}
+
+/* ----------------------- transformation demo panel ---------------------- */
+#tpanel {
+  position: fixed; top: 18px; right: 18px; width: 286px; padding: 14px 16px 12px;
+  background: linear-gradient(160deg, rgba(10, 18, 40, .90), rgba(6, 10, 24, .84));
+  border: 1px solid rgba(96, 214, 255, .30);
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(140, 230, 255, .12);
+  /* backdrop-filter removed: it renders as a black box in some browsers */
+  opacity: 0; transform: translateX(14px); pointer-events: none;
+  transition: opacity .3s ease, transform .3s ease;
+  font-size: 12px;
+}
+#tpanel.show { opacity: 1; transform: none; }
+
+.thead {
+  display: flex; justify-content: space-between; align-items: center;
+  font: 600 9px/1 "Consolas", monospace; letter-spacing: 1.6px;
+  color: #5d7fa8; text-transform: uppercase;
+  padding-bottom: 8px; margin-bottom: 10px;
+  border-bottom: 1px solid rgba(96, 214, 255, .16);
+}
+#tindex { color: #6ee7ff; }
+
+#tname {
+  font: 700 20px/1.1 "Segoe UI", Arial, sans-serif; letter-spacing: 2.5px;
+  color: #9ff5ff; text-shadow: 0 0 16px rgba(90, 230, 255, .5);
+}
+#tarabic {
+  font-size: 17px; color: #ffd79a; direction: rtl; margin: 2px 0 8px;
+}
+#tformula {
+  font: 600 12px/1.5 "Consolas", monospace; color: #a9bedb;
+  padding: 6px 9px; margin-bottom: 9px;
+  background: rgba(90, 200, 255, .07);
+  border-left: 2px solid rgba(110, 231, 255, .6);
+  border-radius: 4px;
+}
+
+/* the 4x4 matrix readout */
+#tmatrix {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
+  padding: 8px; margin-bottom: 9px;
+  background: rgba(3, 7, 18, .72);
+  border: 1px solid rgba(96, 214, 255, .14);
+  border-radius: 8px;
+}
+#tmatrix b {
+  font: 500 11px/1.9 "Consolas", "Courier New", monospace;
+  color: #7f9bbd; text-align: right; padding-right: 3px;
+  transition: color .18s ease, background .18s ease;
+  border-radius: 3px;
+}
+#tmatrix b.hl { color: #6ef0ff; background: rgba(90, 230, 255, .14); font-weight: 700; }
+
+#tparams {
+  display: grid; grid-template-columns: auto 1fr; gap: 2px 10px;
+  font: 500 11px/1.7 "Consolas", monospace; margin-bottom: 8px;
+}
+#tparams u { color: #7f9bbd; text-decoration: none; }
+#tparams v { color: #eaf7ff; }
+
+#tnote { color: #9fb4cf; font-size: 11px; line-height: 1.5; }
+#tnote span { color: #c9b78d; }
+
+#tbar {
+  height: 3px; margin-top: 10px; border-radius: 2px;
+  background: rgba(96, 214, 255, .14); overflow: hidden;
+}
+#tbarfill { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #37d6ff, #b98bff); }
+
+/* ------------------------------ toast ------------------------------ */
+#toast {
+  position: fixed; left: 50%; bottom: calc(var(--dock-h, 170px) + 30px);
+  transform: translate(-50%, 14px);
+  padding: 9px 20px; border-radius: 999px;
+  background: rgba(10, 18, 40, .88);
+  border: 1px solid rgba(96, 214, 255, .34);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .5);
+  font-size: 13px; color: #cfe8ff; letter-spacing: .4px;
+  opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+  white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+#brand {
+  position: fixed; left: 50%; bottom: calc(var(--dock-h, 170px) + 12px);
+  transform: translateX(-50%);
+  font: 600 9px/1 "Consolas", monospace; letter-spacing: 2.4px;
+  color: rgba(120, 160, 210, .45); pointer-events: none;
+}
+
+/* --------------------------- cinema bars --------------------------- */
+#bars i {
+  position: fixed; left: 0; width: 100%; height: 0; background: #000;
+  transition: height .55s cubic-bezier(.4, 0, .2, 1); pointer-events: none; z-index: 5;
+}
+#bars i.top { top: 0; }
+#bars i.bot { bottom: var(--dock-h, 170px); }
+#bars.on i.top, #bars.on i.bot { height: 9vh; }
+
+/* --------------------- square demo panel (key M) --------------------- */
+#spanel {
+  position: fixed; top: 18px; right: 18px; width: 300px; padding: 14px 16px 12px;
+  background: linear-gradient(160deg, rgba(10, 18, 40, .90), rgba(6, 10, 24, .84));
+  border: 1px solid rgba(96, 214, 255, .30);
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(140, 230, 255, .12);
+  opacity: 0; transform: translateX(14px); pointer-events: none;
+  transition: opacity .3s ease, transform .3s ease;
+  font-size: 12px;
+}
+#spanel.show { opacity: 1; transform: none; }
+#sname {
+  font: 700 20px/1.1 "Segoe UI", Arial, sans-serif; letter-spacing: 2.5px;
+  color: #9ff5ff; text-shadow: 0 0 16px rgba(90, 230, 255, .5);
+}
+#sarabic { font-size: 17px; color: #ffd79a; direction: rtl; margin: 2px 0 8px; }
+#sformula {
+  font: 600 12px/1.5 "Consolas", monospace; color: #a9bedb;
+  padding: 6px 9px; margin-bottom: 9px;
+  background: rgba(90, 200, 255, .07);
+  border-left: 2px solid rgba(110, 231, 255, .6);
+  border-radius: 4px;
+}
+#smatrix {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
+  padding: 8px; margin-bottom: 9px;
+  background: rgba(3, 7, 18, .72);
+  border: 1px solid rgba(96, 214, 255, .14);
+  border-radius: 8px;
+}
+#smatrix b {
+  font: 500 11px/1.9 "Consolas", "Courier New", monospace;
+  color: #7f9bbd; text-align: right; padding-right: 3px;
+  border-radius: 3px;
+}
+#smatrix b.hl { color: #6ef0ff; background: rgba(90, 230, 255, .14); font-weight: 700; }
+#scode {
+  font: 500 10.5px/1.6 "Consolas", "Courier New", monospace; color: #8fd8ff;
+  padding: 7px 9px; margin-bottom: 8px; direction: ltr; text-align: left;
+  background: rgba(3, 7, 18, .72);
+  border: 1px solid rgba(96, 214, 255, .14);
+  border-radius: 8px; white-space: pre;
+}
+#snote { color: #9fb4cf; font-size: 11px; line-height: 1.5; }
+#snote span { color: #c9b78d; }
+#sbar { height: 3px; margin-top: 10px; border-radius: 2px; background: rgba(96, 214, 255, .14); overflow: hidden; }
+#sbarfill { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #37d6ff, #ffb05a); }
+
+/* ------------------------- button dock under the display ------------------- */
+#dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 16px;
+  padding: 10px 16px 12px;
+  background: linear-gradient(180deg, rgba(6, 10, 24, .96), rgba(3, 6, 16, .99));
+  border-top: 1px solid rgba(96, 214, 255, .28);
+  box-shadow: 0 -10px 34px rgba(0, 0, 0, .55);
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  direction: rtl;
+  user-select: none;
+}
+.dgroup { display: flex; flex-direction: column; gap: 5px; }
+.dlabel {
+  font-size: 11px; letter-spacing: .3px; color: #7fa2c8; padding: 0 2px;
+  display: flex; gap: 6px; align-items: baseline;
+}
+.dlabel b { color: #6ee7ff; font: 600 11px/1 "Consolas", monospace; }
+.drow { display: flex; gap: 5px; }
+
+.btn {
+  font: 600 12px/1 "Segoe UI", Tahoma, Arial, sans-serif;
+  color: #d6ecff; cursor: pointer; white-space: nowrap;
+  padding: 7px 10px; border-radius: 8px;
+  background: linear-gradient(180deg, rgba(32, 58, 104, .95), rgba(18, 32, 62, .95));
+  border: 1px solid rgba(96, 214, 255, .32);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .45), inset 0 1px 0 rgba(160, 235, 255, .14);
+  transition: background .12s ease, transform .06s ease, border-color .12s ease;
+}
+.btn:hover { background: linear-gradient(180deg, rgba(44, 82, 142, .98), rgba(24, 44, 84, .98)); border-color: rgba(120, 230, 255, .55); }
+.btn:active, .btn.down {
+  transform: translateY(1px);
+  background: linear-gradient(180deg, rgba(70, 200, 255, .95), rgba(30, 120, 190, .95));
+  border-color: #8ef3ff; color: #04121f;
+  box-shadow: 0 0 14px rgba(90, 230, 255, .45), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+.btn.walk.on {
+  background: linear-gradient(180deg, rgba(90, 235, 160, .95), rgba(20, 130, 90, .95));
+  border-color: #7dfbb6; color: #04160d;
+  box-shadow: 0 0 14px rgba(90, 235, 160, .5);
+}
+.btn.mode.on {
+  background: linear-gradient(180deg, rgba(255, 200, 110, .95), rgba(170, 110, 20, .95));
+  border-color: #ffd79a; color: #201202;
+}
+.sel {
+  font: 600 12px/1 "Segoe UI", Tahoma, Arial, sans-serif;
+  color: #d6ecff; background: rgba(18, 32, 62, .95);
+  border: 1px solid rgba(96, 214, 255, .32); border-radius: 8px;
+  padding: 6px 8px; cursor: pointer;
+}
+.sel option { background: #0b1428; color: #d6ecff; }
