@@ -1,0 +1,151 @@
+/* ==========================================================================
+   Lumi - phone and small-window layout
+   Loaded after script.js. It adds a stylesheet and two small buttons, and it
+   only changes anything when the window is narrow (under 760px) or short.
+   The desktop layout is exactly as it was.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var COMPACT = "(max-width: 759px), (max-height: 520px)";
+  var compact = window.matchMedia(COMPACT);
+
+  var css = `
+/* the two small-screen buttons exist only when compact */
+#mdockbtn, #mhudbtn { display: none; }
+
+/* the canvas is a replaced element: with height:auto it keeps its intrinsic
+   2:1 ratio, so on a tall window it stopped short of the dock and left a
+   black band. Give it an explicit height. */
+#glcanvas { height: calc(100vh - var(--dock-h, 170px)); }
+
+/* ---------------------------- compact layout ---------------------------- */
+@media (max-width: 759px), (max-height: 520px) {
+
+  /* the canvas fills the viewport: the controls float on top of it */
+  #glcanvas { top: 0; bottom: 0; height: 100%; }
+
+  /* info box: just the title until it is tapped */
+  #hud {
+    top: 8px; left: 8px; right: 8px; padding: 9px 84px 9px 12px;
+    font-size: 12px; z-index: 7;
+  }
+  #hud h1 { font-size: 15px; letter-spacing: 3px; margin: 0; }
+  #hud h1 span { display: none; }
+  #hud ul { display: none; margin-top: 8px; max-height: 40vh; overflow-y: auto; }
+  #hud.open ul { display: block; }
+
+  #mhudbtn {
+    display: block; position: absolute; top: 7px; right: 8px;
+    padding: 8px 12px; border-radius: 999px;
+    font: 600 11px/1 "Segoe UI", Tahoma, Arial, sans-serif; letter-spacing: .5px;
+    color: #d6ecff; background: rgba(24, 44, 84, .95);
+    border: 1px solid rgba(96, 214, 255, .40); cursor: pointer;
+  }
+  #mhudbtn.on { color: #04121f; background: rgba(90, 210, 255, .92); }
+
+  /* the demo read-outs: full width, above the dock button */
+  #tpanel, #spanel {
+    top: auto; bottom: 64px; left: 8px; right: 8px; width: auto;
+    max-height: 44vh; overflow-y: auto;
+  }
+
+  /* the joint buttons become a sheet that slides up from the bottom */
+  #dock {
+    bottom: 56px; max-height: 56vh; overflow-y: auto;
+    flex-direction: column; align-items: stretch; gap: 9px;
+    padding: 10px 12px 14px;
+    transform: translateY(calc(100% + 160px));
+    transition: transform .3s ease;
+    z-index: 8;
+  }
+  #dock.open { transform: none; }
+
+  .dgroup { width: 100%; }
+  .drow { flex-wrap: wrap; gap: 6px; }
+  .btn { flex: 1 1 44%; min-height: 44px; font-size: 13px; padding: 11px 12px; }
+  .sel { flex: 1 1 100%; min-height: 44px; font-size: 13px; padding: 10px; }
+
+  #mdockbtn {
+    display: flex; align-items: center; justify-content: center;
+    position: fixed; left: 12px; right: 12px; bottom: 8px; height: 42px;
+    z-index: 9; border-radius: 12px;
+    font: 600 13px/1 "Segoe UI", Tahoma, Arial, sans-serif;
+    color: #d6ecff; background: linear-gradient(180deg, rgba(32, 58, 104, .98), rgba(18, 32, 62, .98));
+    border: 1px solid rgba(96, 214, 255, .42);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, .55);
+    cursor: pointer;
+  }
+  #mdockbtn.on {
+    color: #04121f;
+    background: linear-gradient(180deg, rgba(70, 200, 255, .95), rgba(30, 120, 190, .95));
+    border-color: #8ef3ff;
+  }
+
+  #toast {
+    bottom: 108px; max-width: 90vw; white-space: normal; text-align: center;
+    font-size: 12px; padding: 8px 14px;
+  }
+  #brand { display: none; }
+  #bars i.bot { bottom: 0; }
+}
+
+/* on a touch screen there is no keyboard, so the key hints are pointless */
+@media (hover: none) and (pointer: coarse) {
+  #hud li { display: none; }
+  #hud ul { margin-top: 0; }
+  #mhudbtn { display: none; }
+}
+`;
+
+  var style = document.createElement("style");
+  style.id = "mobile-css";
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  var dock = document.getElementById("dock");
+  var hud = document.getElementById("hud");
+  if (!dock || !hud) return;
+
+  function button(id, text, parent) {
+    var b = document.createElement("button");
+    b.id = id;
+    b.type = "button";
+    b.textContent = text;
+    b.setAttribute("aria-expanded", "false");
+    parent.appendChild(b);
+    return b;
+  }
+
+  var hudBtn = button("mhudbtn", "Keys", hud);
+  var dockBtn = button("mdockbtn", "Robot controls", document.body);
+
+  function setHud(open) {
+    hud.classList.toggle("open", open);
+    hudBtn.classList.toggle("on", open);
+    hudBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  function setDock(open) {
+    dock.classList.toggle("open", open);
+    dockBtn.classList.toggle("on", open);
+    dockBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    dockBtn.textContent = open ? "Close controls" : "Robot controls";
+  }
+
+  hudBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    setHud(!hud.classList.contains("open"));
+  });
+
+  dockBtn.addEventListener("click", function () {
+    setDock(!dock.classList.contains("open"));
+  });
+
+  /* leaving compact mode puts the desktop interface back as it was */
+  function onChange() {
+    if (!compact.matches) { setDock(false); setHud(false); }
+  }
+  if (compact.addEventListener) compact.addEventListener("change", onChange);
+  else if (compact.addListener) compact.addListener(onChange);
+})();
