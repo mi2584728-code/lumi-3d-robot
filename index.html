@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumi - The Hover Robot (Raw WebGL)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- The whole scene is drawn into this one canvas -->
+<canvas id="glcanvas"></canvas>
+
+<!-- ===================== Controls panel ===================== -->
+<div id="hud">
+  <h1>LUMI <span>the hover robot</span></h1>
+  <ul>
+    <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>move</span></li>
+    <li><kbd>Mouse drag</kbd><span>orbit camera</span></li>
+    <li><kbd>Wheel</kbd><span>zoom</span></li>
+    <li><kbd>Q</kbd><kbd>E</kbd><span>turn camera</span></li>
+    <li><kbd>Space</kbd><span>dance</span><kbd>C</kbd><span>light color</span></li>
+    <li class="key"><kbd>T</kbd><span>transformation demo</span></li>
+    <li class="key"><kbd>M</kbd><span>square demo</span></li>
+    <li class="key"><kbd>V</kbd><span>cinematic demo</span></li>
+    <li><kbd>H</kbd><span>hide panel</span></li>
+  </ul>
+</div>
+
+<!-- ============ Transformation demo panel (key T) ============ -->
+<div id="tpanel">
+  <div class="thead">
+    <span id="tindex">1 / 4</span>
+    <span id="tmode">TRANSFORMATION DEMO</span>
+  </div>
+  <div id="tname">TRANSLATION</div>
+  <div id="tarabic">الإزاحة</div>
+  <div id="tformula">M = T(tx, ty, tz)</div>
+  <div id="tmatrix"></div>
+  <div id="tparams"></div>
+  <div id="tnote">Moves Lumi along the X axis.<br><span dir="rtl">بيحرّك لومي على محور X.</span></div>
+  <div id="tbar"><i id="tbarfill"></i></div>
+</div>
+
+<!-- ============ Square demo panel (key M) ============
+     The old section code drew a triangle. This mode shows the square that
+     replaces it: four vertices, two triangles, and the matrix that moves it. -->
+<div id="spanel">
+  <div class="thead">
+    <span id="sindex">1 / 4</span>
+    <span>SQUARE · TWO TRIANGLES</span>
+  </div>
+  <div id="sname">TWO TRIANGLES</div>
+  <div id="sarabic">المربع = مثلثين</div>
+  <div id="sformula">indices = [0,1,2, 0,2,3]</div>
+  <div id="smatrix"></div>
+  <div id="scode">positions = [-1,-1, 1,-1, 1,1, -1,1]<br>indices = [0,1,2, 0,2,3]</div>
+  <div id="snote">A square is not a WebGL primitive: it is two triangles.<br><span dir="rtl">المربع مش شكل أساسي: هو مثلثين بينهم قطر مشترك.</span></div>
+  <div id="sbar"><i id="sbarfill"></i></div>
+</div>
+
+<!-- ===================== Small messages ===================== -->
+<div id="toast"></div>
+<div id="brand">COMPUTER GRAPHICS PROJECT &middot; RAW WEBGL</div>
+
+<!-- ============ Cinema letterbox bars (key V) ============ -->
+<div id="bars"><i class="top"></i><i class="bot"></i></div>
+
+<!-- =========================================================================
+     THE BUTTONS UNDER THE DISPLAY
+     Every button is wired to one number in the joint state (J) in script.js.
+     Holding a button repeats it; one click gives one small step.
+     ========================================================================= -->
+<div id="dock">
+
+  <div class="dgroup">
+    <div class="dlabel">الرأس</div>
+    <div class="drow">
+      <button class="btn hold" data-act="headL" title="لف الرأس ناحية الشمال">◀ رأس شمال</button>
+      <button class="btn hold" data-act="headR" title="لف الرأس ناحية اليمين">رأس يمين ▶</button>
+    </div>
+  </div>
+
+  <div class="dgroup">
+    <div class="dlabel">الذراعين</div>
+    <div class="drow">
+      <button class="btn hold" data-act="armRU" title="رفع الذراع اليمين">يمين ▲</button>
+      <button class="btn hold" data-act="armRD" title="تنزيل الذراع اليمين">يمين ▼</button>
+      <button class="btn hold" data-act="armLU" title="رفع الذراع الشمال">شمال ▲</button>
+      <button class="btn hold" data-act="armLD" title="تنزيل الذراع الشمال">شمال ▼</button>
+    </div>
+  </div>
+
+  <div class="dgroup">
+    <div class="dlabel">الكوعين</div>
+    <div class="drow">
+      <button class="btn hold" data-act="elbRU" title="ثني كوع اليمين">يمين ▲</button>
+      <button class="btn hold" data-act="elbRD" title="فرد كوع اليمين">يمين ▼</button>
+      <button class="btn hold" data-act="elbLU" title="ثني كوع الشمال">شمال ▲</button>
+      <button class="btn hold" data-act="elbLD" title="فرد كوع الشمال">شمال ▼</button>
+    </div>
+  </div>
+
+  <div class="dgroup">
+    <div class="dlabel">الرجلين</div>
+    <div class="drow">
+      <button class="btn hold" data-act="legRU" title="رفع الرجل اليمين">يمين ▲</button>
+      <button class="btn hold" data-act="legRD" title="تنزيل الرجل اليمين">يمين ▼</button>
+      <button class="btn hold" data-act="legLU" title="رفع الرجل الشمال">شمال ▲</button>
+      <button class="btn hold" data-act="legLD" title="تنزيل الرجل الشمال">شمال ▼</button>
+    </div>
+  </div>
+
+  <div class="dgroup">
+    <div class="dlabel">الركب</div>
+    <div class="drow">
+      <button class="btn hold" data-act="kneeRU" title="ثني ركبة اليمين">يمين ▲</button>
+      <button class="btn hold" data-act="kneeRD" title="فرد ركبة اليمين">يمين ▼</button>
+      <button class="btn hold" data-act="kneeLU" title="ثني ركبة الشمال">شمال ▲</button>
+      <button class="btn hold" data-act="kneeLD" title="فرد ركبة الشمال">شمال ▼</button>
+    </div>
+  </div>
+
+  <div class="dgroup">
+    <div class="dlabel">الروبوت</div>
+    <div class="drow">
+      <button class="btn hold" data-act="turnR" title="لف الروبوت كله يمين">لف يمين ⟳</button>
+      <button class="btn hold" data-act="turnL" title="لف الروبوت كله شمال">لف شمال ⟲</button>
+      <button class="btn walk" id="btnwalk" data-cmd="walk" title="ابدأ حركة المشي">مشي Walk</button>
+      <button class="btn" data-cmd="stop" title="وقف حركة المشي">قف Stop</button>
+      <button class="btn" data-cmd="reset" title="إرجاع الروبوت لوضعه الأساسي">Reset ↺</button>
+    </div>
+  </div>
+
+  <div class="dgroup">
+    <div class="dlabel">الحجم <b id="sizeout">×1.00</b></div>
+    <div class="drow">
+      <select id="sizesel" class="sel" title="اختار الجزء اللي عايز تغيّر حجمه">
+        <option value="head">الرأس</option>
+        <option value="arm">الذراعين</option>
+        <option value="leg">الرجلين</option>
+        <option value="body">الجسم</option>
+        <option value="all">الروبوت كله</option>
+      </select>
+      <button class="btn hold" data-act="sizeDown" title="تصغير">−</button>
+      <button class="btn hold" data-act="sizeUp" title="تكبير">+</button>
+    </div>
+  </div>
+
+  <div class="dgroup">
+    <div class="dlabel">أوضاع</div>
+    <div class="drow">
+      <button class="btn mode" data-mode="square" title="المربع المبني من مثلثين">المربع (مثلثين)</button>
+      <button class="btn mode" data-mode="trans" title="عرض التحويلات">تحويلات T</button>
+      <button class="btn mode" data-mode="cinema" title="عرض سينمائي">سينمائي V</button>
+      <button class="btn" data-cmd="light" title="تغيير لون الضوء">لون الضوء</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
