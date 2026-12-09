@@ -1634,9 +1634,17 @@ function runIntro(dt) {
   } else if (t < 8.2) {                   // 5.2 - 8.2 s : arm down, head looks around
     J.armR = 0; J.elbowR = 0.35;
     J.headYaw = Math.sin((t - 5.2) * 1.6) * 0.75;
-  } else if (t < 11.2) {                  // 8.2 - 11.2 s : the walk cycle, on the spot
+  } else if (t < 11.2) {                  // 8.2 - 11.2 s : the walk cycle, walking forward
     J.headYaw = 0;
-    L.speed = 1;
+    // The stride was matched to 4.2 units a second, so the robot has to cover
+    // that much ground or the feet skate. It walks for about a second (3 units,
+    // still well inside the lit disc) and stops: go ramps the speed up and back
+    // down so the legs ease in and out instead of snapping.
+    const w = t - 8.2;
+    const go = Math.min(1, Math.max(0, Math.min(w / 0.20, (1.00 - w) / 0.25)));
+    L.speed = go;
+    L.x += Math.sin(L.heading) * 4.2 * go * dt;
+    L.z += Math.cos(L.heading) * 4.2 * go * dt;
   } else if (t < 13.4) {                  // 11.2 - 13.4 s : one full turn
     L.speed = 0;
     L.spin = (t - 11.2) * 4.4;
