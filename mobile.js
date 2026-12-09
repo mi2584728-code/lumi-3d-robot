@@ -33,6 +33,7 @@
   #hud h1 { font-size: 15px; letter-spacing: 3px; margin: 0; }
   #hud h1 span { display: none; }
   #hud ul { display: none; margin-top: 8px; max-height: 40vh; overflow-y: auto; }
+  #credit { display: none; }
   #hud.open ul { display: block; }
 
   #mhudbtn {
