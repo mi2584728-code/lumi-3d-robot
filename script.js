@@ -1000,7 +1000,7 @@ function drawRobot(t, root) {
     const hipA = side > 0 ? J.legR : J.legL;
     const kneeA = side > 0 ? J.kneeR : J.kneeL;
     const hip = M.mul(root, M.translate(side * 0.26 * b, -0.56 * b, 0));
-    const stepA = Math.sin(phase + (side > 0 ? 0 : Math.PI)) * 0.55 * wb;
+    const stepA = Math.sin(phase + (side > 0 ? 0 : Math.PI)) * 0.75 * wb;
     const swayA = Math.sin(t * 1.4 + side * 1.7) * 0.06 * (1 - wb);
     const thigh = M.mul(M.mul(hip, M.rotX(-hipA + stepA + swayA)), M.scale(S.leg, S.leg, S.leg));
     part(cylMesh, M.mul(thigh, M.translate(0, -0.20, 0)), 0.26, 0.40, 0.26,
@@ -1688,7 +1688,7 @@ function update(dt) {
     L.speed += (0 - L.speed) * dt * 6;
     L.lookX += (0 - L.lookX) * dt * 4;
   }
-  L.walk += dt * 16.2 * L.speed;   // cadence matched to the 4.2 u/s walk: one cycle = 1.6 u of stride
+  L.walk += dt * 12.4 * L.speed;   // cadence matched to the 4.2 u/s walk: 0.75 rad steps, one cycle = 2.1 u of stride
   if (intro.on) runIntro(dt);            // after the movement maths, so it can hold a walk
 
   for (const b of crates) {
