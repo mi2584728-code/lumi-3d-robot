@@ -1400,6 +1400,11 @@ const CINE_CAM = [
   { t: 9,  off: [3.4, 2.0, 4.9], look: [0, 1.9, 0], fov: 0.80 },
   { t: 13, off: [4.2, 0.9, 2.2], look: [0, 1.3, 0], fov: 0.85 },
   { t: 18, off: [-3.2, 2.0, 4.4],look: [0, 1.5, 0], fov: 0.80 },
+  // the swing from 18 s to 23 s used to pass straight through the robot, which
+  // put the camera inside its torso for about four tenths of a second. This
+  // waypoint keeps the camera 3 units out and swings it around instead.
+  { t: 20, off: [-1.5, 1.9, 2.6],look: [0, 1.5, 0], fov: 0.80 },
+  { t: 21.5, off: [2.6, 2.4, 2.6],look: [0, 1.5, 0], fov: 0.85 },
   { t: 23, off: [6.5, 3.0, -7.0],look: [0, 1.5, 0], fov: 0.90 },
   { t: 29, off: [-7.2, 2.2, -5.4],look: [0, 1.6, 0], fov: 0.85 },
   { t: 34, off: [0, 12, 3],      look: [0, 1.0, 0], fov: 0.95 },
