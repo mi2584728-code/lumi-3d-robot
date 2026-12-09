@@ -1688,7 +1688,7 @@ function update(dt) {
     L.speed += (0 - L.speed) * dt * 6;
     L.lookX += (0 - L.lookX) * dt * 4;
   }
-  L.walk += dt * 9.0 * L.speed;
+  L.walk += dt * 16.2 * L.speed;   // cadence matched to the 4.2 u/s walk: one cycle = 1.6 u of stride
   if (intro.on) runIntro(dt);            // after the movement maths, so it can hold a walk
 
   for (const b of crates) {
