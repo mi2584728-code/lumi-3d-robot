@@ -1773,6 +1773,30 @@ let camTarget = [0, 1.45, 0];
 let camFov = Math.PI / 3;
 let shotMode = false;
 let SS = 1.5;                       // supersampling: draw bigger, then shrink (free anti-aliasing)
+let ssCap = 1.5;                    // the most this screen can afford, worked out every frame
+let ssTimer = 0, ssUser = false;    // ?ss= in the address bar pins the value
+let ftAvg = 1 / 60;                 // smoothed frame time, the input to the adaptive scaling
+
+// Adaptive resolution. The scene is drawn into a texture that is SS times the
+// canvas, then shrunk down, which is where the smooth edges come from. That
+// costs fill rate, so on a slow phone the frame rate drops. This nudges SS
+// towards whatever keeps about 60 fps: down when a frame takes longer than
+// 22 ms, back up when there is room, and never past a 2.4 megapixel budget,
+// which is what a 1080p-ish screen can take.
+function adaptResolution(dt) {
+  ftAvg += (dt - ftAvg) * 0.08;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = Math.max(2, Math.floor((canvas.clientWidth || window.innerWidth) * dpr));
+  const ch = Math.max(2, Math.floor((canvas.clientHeight || window.innerHeight) * dpr));
+  ssCap = Math.max(0.6, Math.min(1.5, Math.sqrt(2400000 / (cw * ch))));
+  if (ssUser) return;
+  ssTimer += dt;
+  if (ssTimer < 0.5) return;         // decide twice a second, not every frame
+  ssTimer = 0;
+  if (ftAvg > 0.022 && SS > 0.6) SS = Math.max(0.6, SS - 0.08);
+  else if (ftAvg < 0.0145 && SS < ssCap) SS = Math.min(ssCap, SS + 0.04);
+  else if (SS > ssCap) SS = ssCap;
+}
 
 let sceneT = null, bloomA = null, bloomB = null;
 
@@ -2239,6 +2263,7 @@ function frame(ms) {
   lastT = t;
   if (dt > 0.05) dt = 0.05;
   if (dt < 0) dt = 0;
+  adaptResolution(dt);
   update(dt);
   render();
   requestAnimationFrame(frame);
@@ -2249,7 +2274,7 @@ function start() {
   intro.on = Object.keys(params).length === 0;
   if (intro.on) { L.camDist = 9.6; L.camPitch = 0.40; L.camYaw = 0.66; }
   if (params.shot !== undefined) shotMode = true;
-  if (params.ss) SS = parseFloat(params.ss) || 1;
+  if (params.ss) { SS = parseFloat(params.ss) || 1; ssUser = true; }
 
   // joint values can be set from the address bar, which is how the screenshots
   // in the report were taken:  index.html#j=headYaw:0.8,armR:1.9&shot=2
