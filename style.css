@@ -258,3 +258,13 @@ kbd {
   padding: 6px 8px; cursor: pointer;
 }
 .sel option { background: #0b1428; color: #d6ecff; }
+
+/* ---------------------------------------------------------------------------
+   The credit line under the key list: who built it and where the code is.
+   --------------------------------------------------------------------------- */
+#credit { margin-top: 11px; padding-top: 9px; border-top: 1px solid rgba(96, 214, 255, .16);
+  font-size: 11px; line-height: 1.65; color: #7d94b8; }
+#credit b { display: block; color: #cfe8ff; font-size: 12px; letter-spacing: .4px; }
+#credit a { color: #8ef3ff; text-decoration: none; border-bottom: 1px solid rgba(142, 243, 255, .35); }
+#credit a:hover { color: #e6fdff; }
+#credit a + a { margin-left: 12px; }
