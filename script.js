@@ -1470,6 +1470,7 @@ function setMode(m) {
 }
 
 addEventListener("keydown", e => {
+  endIntro();
   keys[e.code] = true;
   if (e.code === "KeyT") setMode(mode === "trans" ? "play" : "trans");
   else if (e.code === "KeyM") setMode(mode === "square" ? "play" : "square");
@@ -1481,7 +1482,7 @@ addEventListener("keydown", e => {
 });
 addEventListener("keyup", e => { keys[e.code] = false; });
 
-canvas.addEventListener("mousedown", () => { dragging = true; });
+canvas.addEventListener("mousedown", () => { endIntro(); dragging = true; });
 addEventListener("mouseup", () => { dragging = false; });
 addEventListener("mousemove", e => {
   if (!dragging || mode !== "play") return;
@@ -1489,6 +1490,7 @@ addEventListener("mousemove", e => {
   L.camPitch = Math.max(0.05, Math.min(1.25, L.camPitch + e.movementY * 0.005));
 });
 canvas.addEventListener("wheel", e => {
+  endIntro();
   e.preventDefault();
   L.camDist = Math.max(4.5, Math.min(17, L.camDist + e.deltaY * 0.01));
 }, { passive: false });
@@ -1572,6 +1574,55 @@ function collide(dt) {
 }
 
 // -----------------------------------------------------------------------------
+// 14b) THE INTRO
+//      The first 15 seconds, so a link that is opened cold does not sit still:
+//      the camera pushes in, Lumi waves, looks around, walks on the spot and turns
+//      once, then the controls are handed over. It drives the same joint values the
+//      buttons drive (J), so nothing here is a special case for the renderer.
+//      Any key, click, wheel or button press stops it at once.
+// -----------------------------------------------------------------------------
+const intro = { on: false, t: 0 };
+function endIntro() {
+  if (!intro.on) return;
+  intro.on = false;
+  J.walking = false;
+  J.armR = 0; J.armL = 0; J.headYaw = 0;
+  J.elbowR = 0.35; J.elbowL = 0.35;
+  L.speed = 0; L.spin = 0;
+  updateWalkBtn();
+  toast("Your turn  \u00b7  the buttons below, or T / M / V");
+}
+function runIntro(dt) {
+  intro.t += dt;
+  const t = intro.t;
+  // 0 - 2.2 s : the camera pushes in from far away and settles
+  const push = Math.min(1, t / 2.2);
+  L.camDist = 12.5 - push * 5.3;
+  L.camPitch = 0.16 + push * 0.18;
+  L.camYaw = 1.05 - push * 0.50;
+  if (t < 2.2) return;
+  if (t < 5.2) {                          // 2.2 - 5.2 s : a wave with the right arm
+    const w = (t - 2.2) * 7;
+    J.armR = 1.25 + Math.sin(w) * 0.55;
+    J.elbowR = 0.90 + Math.sin(w + 1) * 0.35;
+  } else if (t < 8.2) {                   // 5.2 - 8.2 s : arm down, head looks around
+    J.armR = 0; J.elbowR = 0.35;
+    J.headYaw = Math.sin((t - 5.2) * 1.6) * 0.75;
+  } else if (t < 11.2) {                  // 8.2 - 11.2 s : the walk cycle, on the spot
+    J.headYaw = 0;
+    L.speed = 1;
+  } else if (t < 13.4) {                  // 11.2 - 13.4 s : one full turn
+    L.speed = 0;
+    L.spin = (t - 11.2) * 4.4;
+  } else if (t < 15) {                    // 13.4 - 15 s : back to the front, arms down
+    L.spin = 0; L.heading = 0; L.speed = 0;
+    J.headYaw = 0; J.armR = 0; J.elbowR = 0.35;
+  } else {
+    endIntro();
+  }
+}
+
+// -----------------------------------------------------------------------------
 // 15) UPDATE  (one step of the simulation)
 // -----------------------------------------------------------------------------
 function update(dt) {
@@ -1638,6 +1689,7 @@ function update(dt) {
     L.lookX += (0 - L.lookX) * dt * 4;
   }
   L.walk += dt * 9.0 * L.speed;
+  if (intro.on) runIntro(dt);            // after the movement maths, so it can hold a walk
 
   for (const b of crates) {
     b.x += b.vx * dt; b.z += b.vz * dt;
@@ -1663,12 +1715,13 @@ function update(dt) {
     camTarget = [0, 2.30, 0];
     camFov = Math.PI / 3.1;
   } else {
-    // a slow orbit that always keeps Lumi in the middle, wherever the matrix put it
+    // a close front three-quarter orbit that keeps Lumi the same size in the frame
+    // wherever the matrix put it, so the translation / rotation / scale reads clearly
     const d = demoTransform();
     const cx = d.m[12], cz = d.m[14];
-    const a = 1.62 + Math.sin(clock * 0.20) * 0.16;
-    eye = [cx + Math.sin(a) * 10.8, 4.5, cz + Math.cos(a) * 10.8];
-    camTarget = [cx, 1.80, cz];
+    const a = 0.62 + Math.sin(clock * 0.18) * 0.12;
+    eye = [cx + Math.sin(a) * 6.4, 2.55, cz + Math.cos(a) * 6.4];
+    camTarget = [cx, 1.45, cz];
     camFov = Math.PI / 3.2;
   }
 }
@@ -2025,6 +2078,7 @@ function updateSquarePanel() {
 //     runs by double-clicking index.html.
 // -----------------------------------------------------------------------------
 const dockEl = document.getElementById("dock");
+dockEl.addEventListener("pointerdown", endIntro);   // any button stops the intro
 const sizeSelEl = document.getElementById("sizesel");
 const sizeOutEl = document.getElementById("sizeout");
 const walkBtnEl = document.getElementById("btnwalk");
@@ -2156,6 +2210,9 @@ function frame(ms) {
 }
 
 function start() {
+  // a plain visit plays the 15 s intro; #shot / #j / #mode links keep the old behaviour
+  intro.on = Object.keys(params).length === 0;
+  if (intro.on) { L.camDist = 12.5; L.camPitch = 0.16; L.camYaw = 1.05; }
   if (params.shot !== undefined) shotMode = true;
   if (params.ss) SS = parseFloat(params.ss) || 1;
 
