@@ -1597,9 +1597,9 @@ function runIntro(dt) {
   const t = intro.t;
   // 0 - 2.2 s : the camera pushes in from far away and settles
   const push = Math.min(1, t / 2.2);
-  L.camDist = 12.5 - push * 5.3;
-  L.camPitch = 0.16 + push * 0.18;
-  L.camYaw = 1.05 - push * 0.50;
+  L.camDist = 9.6 - push * 2.4;
+  L.camPitch = 0.40 - push * 0.06;
+  L.camYaw = 0.66 - push * 0.11;
   if (t < 2.2) return;
   if (t < 5.2) {                          // 2.2 - 5.2 s : a wave with the right arm
     const w = (t - 2.2) * 7;
@@ -2212,7 +2212,7 @@ function frame(ms) {
 function start() {
   // a plain visit plays the 15 s intro; #shot / #j / #mode links keep the old behaviour
   intro.on = Object.keys(params).length === 0;
-  if (intro.on) { L.camDist = 12.5; L.camPitch = 0.16; L.camYaw = 1.05; }
+  if (intro.on) { L.camDist = 9.6; L.camPitch = 0.40; L.camYaw = 0.66; }
   if (params.shot !== undefined) shotMode = true;
   if (params.ss) SS = parseFloat(params.ss) || 1;
 
