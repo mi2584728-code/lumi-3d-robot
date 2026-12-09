@@ -86,6 +86,8 @@ uniform float uShininess;
 uniform float uSpec;
 uniform float uRim;
 uniform float uAlpha;
+uniform float uWire;        // 1 = draw the model as the edges of its triangles
+uniform float uNormalView;  // 1 = colour every pixel by its own normal
 
 void main() {
   vec3 base = uColor;
@@ -93,6 +95,12 @@ void main() {
 
   vec3 n = normalize(vNormal);
   vec3 V = normalize(uEye - vWorld);
+
+  // ---- debug views: no lights at all, the shader answers with the geometry
+  //      itself. Cyan edges show the topology, normal colours show the shading
+  //      basis: red = +X, green = +Y, blue = +Z, so a flipped face is obvious.
+  if (uWire > 0.5)       { gl_FragColor = vec4(0.36, 0.92, 1.0, uAlpha); return; }
+  if (uNormalView > 0.5) { gl_FragColor = vec4(n * 0.5 + 0.5, uAlpha); return; }
 
   // ---- light 1: soft ambient from the sky, stronger on surfaces facing up
   vec3 ambient = mix(vec3(0.05, 0.06, 0.11), vec3(0.20, 0.25, 0.41), 0.5 + 0.5 * n.y);
@@ -373,7 +381,7 @@ const progObj = makeProgram(VS_OBJ, FS_OBJ,
   ["aPos", "aNormal", "aUV"],
   ["uModel", "uViewProj", "uNormalM", "uUVScale", "uTex", "uUseTex", "uColor",
    "uLightPos", "uLightColor", "uKeyDir", "uKeyColor", "uEye", "uFog",
-   "uEmissive", "uShininess", "uSpec", "uRim", "uAlpha"]);
+   "uEmissive", "uShininess", "uSpec", "uRim", "uAlpha", "uWire", "uNormalView"]);
 
 const progSky = makeProgram(VS_SKY, FS_SKY, ["aPos"],
   ["uRight", "uUp", "uFwd", "uEye", "uTanHalf", "uAspect", "uTime"]);
@@ -769,6 +777,9 @@ function bindMesh(mesh) {
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.idx);
 }
 
+// 0 = lit, 1 = wireframe, 2 = normals. Key 3 or the dock button cycles it.
+let viewMode = 0;
+
 // One draw call: a mesh, its model matrix and its material.
 //   opts: {color, tex, uvScale, emissive, spec, shininess, rim, alpha}
 function drawMesh(mesh, model, opts) {
@@ -791,8 +802,13 @@ function drawMesh(mesh, model, opts) {
   }
   const s = opts.uvScale || ONE2;
   gl.uniform2f(u.uUVScale, s[0], s[1]);
+  gl.uniform1f(u.uWire, viewMode === 1 ? 1 : 0);
+  gl.uniform1f(u.uNormalView, viewMode === 2 ? 1 : 0);
   bindMesh(mesh);
-  gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+  // the index buffer is triangles; read as LINES it draws the same triangles'
+  // edges, which is the wireframe. count must be even for LINES.
+  if (viewMode === 1) gl.drawElements(gl.LINES, mesh.count - (mesh.count % 2), gl.UNSIGNED_SHORT, 0);
+  else gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
 }
 // A part: mesh, parent matrix, size (x,y,z) and material
 function part(mesh, parent, sx, sy, sz, opts) {
@@ -1437,6 +1453,15 @@ const toastEl = document.getElementById("toast");
 const hudEl = document.getElementById("hud");
 const barsEl = document.getElementById("bars");
 
+// ---- view modes: lit, wireframe, normals ----
+const VIEW_NAMES = ["Lit  ·  إضاءة", "Wireframe  ·  شكل سلكي", "Normals  ·  نورمال"];
+function cycleView() {
+  viewMode = (viewMode + 1) % 3;
+  toast(VIEW_NAMES[viewMode]);
+  const b = document.getElementById("btnview");
+  if (b) b.classList.toggle("on", viewMode !== 0);
+}
+
 function toast(msg) {
   toastEl.textContent = msg;
   toastEl.classList.add("show");
@@ -1477,6 +1502,7 @@ addEventListener("keydown", e => {
   else if (e.code === "KeyV") setMode(mode === "cinema" ? "play" : "cinema");
   else if (e.code === "KeyC") { colorIdx = (colorIdx + 1) % lightColors.length; toast("Light: " + lightColors[colorIdx].name); }
   else if (e.code === "KeyH") hudEl.classList.toggle("hidden");
+  else if (e.code === "Digit3" || e.code === "Numpad3") cycleView();
   else if (e.code === "Escape") setMode("play");
   if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
 });
@@ -2150,6 +2176,7 @@ document.querySelectorAll("#dock [data-cmd]").forEach(function (btn) {
   btn.addEventListener("click", function () {
     const c = btn.dataset.cmd;
     if (c === "reset") { resetPose(); toast("Reset  ·  رجع للوضع الأساسي"); }
+    else if (c === "view") { cycleView(); }
     else if (c === "walk") { J.walking = true; updateWalkBtn(); toast("Walk  ·  بيمشي"); }
     else if (c === "stop") { J.walking = false; updateWalkBtn(); toast("Stop  ·  وقف"); }
     else if (c === "light") {
