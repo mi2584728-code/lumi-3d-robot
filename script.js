@@ -960,11 +960,13 @@ function drawRobot(t, root) {
   // visor
   part(cubeMesh, M.mul(head, M.translate(0, 0.02, 0.30)), 0.72, 0.34, 0.12,
     { color: [0.55, 0.62, 0.78], tex: darkTex, spec: 1.4, shininess: 140, rim: 0.3 });
-  // eyes: two glowing capsules, they blink and glance sideways
+  // eyes: two glowing capsules, they blink and glance sideways (and light up
+  // when he is saying hello)
   const blink = (t % 4.2) < 0.10 ? 0.12 : 1;
+  const eyeGlow = greet.on ? 3.9 : 2.8;
   for (const sx of [-0.17, 0.17]) {
     part(sphereMesh, M.mul(head, M.translate(sx + L.lookX * 0.05, 0.02, 0.35)), 0.17, 0.15 * blink, 0.10,
-      { color: glow, emissive: 2.8, spec: 0 });
+      { color: glow, emissive: eyeGlow, spec: 0 });
   }
   // ears and antenna mast
   for (const sx of [-1, 1]) {
@@ -1458,6 +1460,74 @@ const toastEl = document.getElementById("toast");
 const hudEl = document.getElementById("hud");
 const barsEl = document.getElementById("bars");
 
+// -----------------------------------------------------------------------------
+// 13b) CLICK LUMI AND HE SAYS HELLO
+//      A click (or a tap on a phone) that lands on the robot raises his right
+//      arm, brightens the eyes and pops a small speech bubble over his head.
+//      The click is tested against a sphere around him, so it works from any
+//      camera angle: the ray under the pointer is built from the same eye,
+//      target and field of view the renderer uses.
+// -----------------------------------------------------------------------------
+const greet = { on: false, t: 0 };
+const GREET_LEN = 3.4;                 // seconds: wave in, wave out, done
+const bubbleEl = document.createElement("div");
+bubbleEl.id = "bubble";
+bubbleEl.innerHTML = "<b>\u0623\u0647\u0644\u0627\u064b \u0628\u064a\u0643!</b><span>Hi, I&rsquo;m Lumi</span>";
+document.body.appendChild(bubbleEl);
+
+function startGreet() {
+  if (greet.on || intro.on || mode !== "play") return;
+  greet.on = true;
+  greet.t = 0;
+  bubbleEl.classList.add("show");
+  touchInput();
+}
+
+function tryGreet(clientX, clientY) {
+  if (greet.on || intro.on || mode !== "play") return;
+  const r = canvas.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const nx = ((clientX - r.left) / r.width) * 2 - 1;
+  const ny = 1 - ((clientY - r.top) / r.height) * 2;
+  const fwd = norm3([camTarget[0] - eye[0], camTarget[1] - eye[1], camTarget[2] - eye[2]]);
+  const right = norm3(cross3(fwd, [0, 1, 0]));
+  const upv = cross3(right, fwd);
+  const th = Math.tan(camFov / 2), asp = r.width / r.height;
+  const dir = norm3([
+    fwd[0] + right[0] * nx * th * asp + upv[0] * ny * th,
+    fwd[1] + right[1] * nx * th * asp + upv[1] * ny * th,
+    fwd[2] + right[2] * nx * th * asp + upv[2] * ny * th
+  ]);
+  // the robot as one ball: centre at his chest, a little wider than his arms
+  const c = [L.x, 1.55 + (1.45 - 1.15) * J.size.all, L.z];
+  const rad = 1.45 * J.size.all;
+  const ox = eye[0] - c[0], oy = eye[1] - c[1], oz = eye[2] - c[2];
+  const b = ox * dir[0] + oy * dir[1] + oz * dir[2];
+  const disc = b * b - (ox * ox + oy * oy + oz * oz - rad * rad);
+  if (disc > 0 && -b - Math.sqrt(disc) > 0) startGreet();
+}
+
+// keep the bubble glued above his head, in screen space
+function placeBubble() {
+  if (!greet.on) return;
+  const p = [L.x, 1.55 + (3.42 - 1.15) * J.size.all, L.z];
+  const m = viewProj;
+  const cx = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12];
+  const cy = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13];
+  const cw = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
+  if (cw <= 0.01) return;
+  const r = canvas.getBoundingClientRect();
+  const x = (cx / cw * 0.5 + 0.5) * r.width + r.left;
+  const y = (0.5 - cy / cw * 0.5) * r.height + r.top;
+  bubbleEl.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) translate(-50%,-100%)";
+}
+
+// the camera drifts round on its own once nobody has touched anything for a while
+let lastInput = 0;
+function touchInput() { lastInput = clock; }
+
+if (typeof window !== "undefined") window.lumiGreet = tryGreet;   // mobile.js taps through this
+
 // ---- view modes: lit, wireframe, normals ----
 const VIEW_NAMES = ["Lit  ·  إضاءة", "Wireframe  ·  شكل سلكي", "Normals  ·  نورمال"];
 function cycleView() {
@@ -1501,6 +1571,7 @@ function setMode(m) {
 
 addEventListener("keydown", e => {
   endIntro();
+  touchInput();
   keys[e.code] = true;
   if (e.code === "KeyT") setMode(mode === "trans" ? "play" : "trans");
   else if (e.code === "KeyM") setMode(mode === "square" ? "play" : "square");
@@ -1513,15 +1584,26 @@ addEventListener("keydown", e => {
 });
 addEventListener("keyup", e => { keys[e.code] = false; });
 
-canvas.addEventListener("mousedown", () => { endIntro(); dragging = true; });
-addEventListener("mouseup", () => { dragging = false; });
+let downAt = [0, 0], downOnCanvas = false;
+canvas.addEventListener("mousedown", e => {
+  endIntro(); dragging = true; downOnCanvas = true;
+  downAt = [e.clientX, e.clientY]; touchInput();
+});
+addEventListener("mouseup", e => {
+  const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]);
+  const wasClick = downOnCanvas && moved < 6;   // a drag turns the camera, a click says hello
+  dragging = false; downOnCanvas = false;
+  if (wasClick) tryGreet(e.clientX, e.clientY);
+});
 addEventListener("mousemove", e => {
   if (!dragging || mode !== "play") return;
+  touchInput();
   L.camYaw -= e.movementX * 0.006;
   L.camPitch = Math.max(0.05, Math.min(1.25, L.camPitch + e.movementY * 0.005));
 });
 canvas.addEventListener("wheel", e => {
   endIntro();
+  touchInput();
   e.preventDefault();
   L.camDist = Math.max(4.5, Math.min(17, L.camDist + e.deltaY * 0.01));
 }, { passive: false });
@@ -1669,6 +1751,19 @@ function update(dt) {
   glow = lightColors[colorIdx].rgb;
   applyHeld(dt);                       // a held button keeps moving its joint
 
+  if (greet.on) {                      // the hello wave takes the right arm for a moment
+    greet.t += dt;
+    const t = greet.t;
+    const amt = Math.min(1, t / 0.30, Math.max(0, (GREET_LEN - t) / 0.45));
+    J.armR = 2.05 * amt + Math.sin(t * 9.5) * 0.30 * amt;
+    J.elbowR = 0.95 * amt + Math.sin(t * 9.5 + 1) * 0.45 * amt;
+    if (t >= GREET_LEN) {
+      greet.on = false;
+      J.armR = 0; J.elbowR = 0.35;
+      bubbleEl.classList.remove("show");
+    }
+  }
+
   let ix = 0, iz = 0;
 
   if (mode === "play") {
@@ -1739,6 +1834,9 @@ function update(dt) {
 
   // camera
   if (mode === "play") {
+    // left alone for a while, the camera takes a slow walk round the robot so
+    // the scene never sits still; the first drag, key or click takes it back
+    if (!intro.on && !greet.on && clock - lastInput > 8) L.camYaw += dt * 0.06;
     const cp = Math.cos(L.camPitch);
     eye = [L.x + Math.sin(L.camYaw) * L.camDist * cp,
            1.5 + Math.sin(L.camPitch) * L.camDist,
@@ -2141,7 +2239,7 @@ function updateSquarePanel() {
 //     runs by double-clicking index.html.
 // -----------------------------------------------------------------------------
 const dockEl = document.getElementById("dock");
-dockEl.addEventListener("pointerdown", endIntro);   // any button stops the intro
+dockEl.addEventListener("pointerdown", function () { endIntro(); touchInput(); });   // any button stops the intro
 const sizeSelEl = document.getElementById("sizesel");
 const sizeOutEl = document.getElementById("sizeout");
 const walkBtnEl = document.getElementById("btnwalk");
@@ -2271,6 +2369,7 @@ function frame(ms) {
   adaptResolution(dt);
   update(dt);
   render();
+  placeBubble();
   requestAnimationFrame(frame);
 }
 

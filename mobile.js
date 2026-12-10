@@ -197,6 +197,7 @@
      exactly the two things the wheel and the mouse do on a desktop. */
   var stage = document.getElementById("glcanvas");
   var cam = { x: 0, y: 0, down: false, pinch: 0 };
+  var tap = { x: 0, y: 0, t: 0, moved: true };
 
   function spread(t) {
     var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
@@ -209,8 +210,10 @@
       if (e.touches.length === 1) {
         cam.down = true; cam.pinch = 0;
         cam.x = e.touches[0].clientX; cam.y = e.touches[0].clientY;
+        tap.x = cam.x; tap.y = cam.y; tap.t = Date.now(); tap.moved = false;
       } else if (e.touches.length === 2) {
         cam.down = false; cam.pinch = spread(e.touches);
+        tap.moved = true;
       }
     }, { passive: true });
 
@@ -220,6 +223,7 @@
         L.camYaw -= (t.clientX - cam.x) * 0.007;
         L.camPitch = Math.max(0.05, Math.min(1.25, L.camPitch + (t.clientY - cam.y) * 0.006));
         cam.x = t.clientX; cam.y = t.clientY;
+        if (Math.abs(t.clientX - tap.x) + Math.abs(t.clientY - tap.y) > 10) tap.moved = true;
         e.preventDefault();
       } else if (e.touches.length === 2) {
         var d = spread(e.touches);
@@ -232,6 +236,12 @@
     }, { passive: false });
 
     stage.addEventListener("touchend", function (e) {
+      /* a tap that did not drag the camera is a tap on the robot: say hi */
+      if (e.touches.length === 0 && !tap.moved && Date.now() - tap.t < 500 &&
+          typeof window.lumiGreet === "function") {
+        var last = e.changedTouches && e.changedTouches[0];
+        if (last) window.lumiGreet(last.clientX, last.clientY);
+      }
       if (e.touches.length === 0) { cam.down = false; cam.pinch = 0; }
       else if (e.touches.length === 1) {
         cam.down = true; cam.pinch = 0;
