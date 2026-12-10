@@ -2,7 +2,6 @@
 
 Live demo: **https://mi2584728-code.github.io/lumi-3d-robot/**
 
-![Lumi standing in its arena](og.jpg)
 
 A 3D robot built from scratch in **raw WebGL** (no three.js, no libraries) for a Computer Graphics course project.
 
