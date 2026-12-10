@@ -1181,6 +1181,32 @@ const ptSizeBuf = gl.createBuffer();
 const flies = [], dust = [], sparks = [];
 // little puffs of dust kicked up where a foot lands (stateful: they age out)
 const puffs = [];
+// A little companion orb that floats at his shoulder and follows him around
+const PET = { x: 0, y: 2.0, z: 0, ready: false, lean: 0 };
+function stepPet(dt) {
+  if (!PET.ready) { PET.x = L.x + 0.9; PET.z = L.z; PET.ready = true; }
+  const fx = Math.sin(L.heading), fz = Math.cos(L.heading);
+  const rx = Math.cos(L.heading), rz = -Math.sin(L.heading);
+  const tx = L.x + rx * 1.55 - fx * 0.20, tz = L.z + rz * 1.55 - fz * 0.20;
+  const ty = 2.15 + Math.sin(clock * 1.6) * 0.11;
+  const k = Math.min(1, dt * 2.4);
+  PET.x += (tx - PET.x) * k;
+  PET.z += (tz - PET.z) * k;
+  PET.y += (ty - PET.y) * Math.min(1, dt * 3.0);
+  PET.lean = Math.atan2(tx - PET.x, tz - PET.z);
+}
+function drawPet(t) {
+  const m = M.mul(M.mul(M.translate(PET.x, PET.y, PET.z), M.rotY(t * 0.8)), M.rotZ(Math.sin(t * 0.9) * 0.12));
+  // the core, a bright bead
+  drawMesh(sphereMesh, M.mul(m, M.scale(0.15, 0.15, 0.15)), { color: glow, emissive: 2.8, spec: 0 });
+  // a shell around it, turning the other way
+  drawMesh(sphereMesh, M.mul(M.mul(m, M.rotY(-t * 1.6)), M.scale(0.27, 0.27, 0.27)),
+    { color: [glow[0] * 0.6, glow[1] * 0.6, glow[2] * 0.6], emissive: 0.9, alpha: 0.42, spec: 0.3 });
+  // a thin ring, and two fins so it reads as a little craft
+  drawMesh(ringMesh, M.mul(M.mul(m, M.rotZ(0.55)), M.scale(1.05, 1, 1.05)), { color: glow, emissive: 2.0, alpha: 0.7, spec: 0, rim: 0, noShadow: true });
+  for (const sx of [-1, 1]) drawMesh(cubeMesh, M.mul(M.mul(m, M.translate(sx * 0.20, 0, 0)), M.scale(0.10, 0.02, 0.16)),
+    { color: glow, emissive: 1.6, noShadow: true });
+}
 // a pool of his own light on the floor, which trails a little behind him
 const pool = { x: 0, z: 0, ready: false };
 // the two energy rings that orbit his body
@@ -1920,6 +1946,7 @@ function update(dt) {
   stepPuffs(dt);
   stepShock(dt);
   stepPool(dt);
+  stepPet(dt);
 
   for (const b of crates) {
     b.x += b.vx * dt; b.z += b.vz * dt;
@@ -2136,7 +2163,7 @@ function render() {
   } else {
     root = robotRoot();
   }
-  if (mode !== "square" && !isHidden("robot")) drawRobot(clock, root);
+  if (mode !== "square" && !isHidden("robot")) { drawRobot(clock, root); drawPet(clock); }
   if (mode === "trans" && !isHidden("gizmo")) drawGizmo(root);
 
   if (!isHidden("shadows")) drawShadows();
@@ -2145,7 +2172,7 @@ function render() {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
   gl.depthMask(false);
-  if (!isHidden("halo")) { drawHalo(lightPos, 2.4, glow, 0.45); drawHalo(lightPos, 6.5, glow, 0.13); }
+  if (!isHidden("halo")) { drawHalo(lightPos, 2.4, glow, 0.45); drawHalo(lightPos, 6.5, glow, 0.13); drawHalo([PET.x, PET.y, PET.z], 2.0, glow, 0.6); }
   // the light he throws down onto the floor, breathing with the thruster
   if (!isHidden("halo")) {
     const br = 0.34 + 0.06 * Math.sin(clock * 2.2), sc = 7.0 + 0.25 * Math.sin(clock * 2.2);
