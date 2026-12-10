@@ -12,6 +12,7 @@ A 3D robot built from scratch in **raw WebGL** (no three.js, no libraries) for a
 - **T** runs the transformation demo (translation / rotation / scaling, with the live 4x4 matrix), **M** shows the square built from two triangles, **V** plays the cinematic camera, **3** cycles the view between lit, wireframe (the edges of every triangle) and normals (each surface coloured by the direction it faces).
 - Size controls scale the head, arms, legs, body or the whole robot at runtime.
 - Click Lumi (or tap him on a phone) and he waves, his eyes brighten and a speech bubble says hello. Left alone, the camera drifts slowly round him.
+- He watches the pointer: his head turns and tilts towards wherever the mouse is in the scene.
 
 Controls: WASD to move, mouse drag to orbit, wheel to zoom, Q/E to turn the camera, Space to dance, C to change the light colour, P to save the frame as a PNG, H to hide the panel.
 

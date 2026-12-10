@@ -954,7 +954,7 @@ function drawRobot(t, root) {
 
   // ---- head: bobs, turns with the head button, scales with the size buttons ----
   const headPivot = M.mul(root, M.translate(0, 0.98 + Math.sin(t * 2.0 + 1.1) * 0.045, 0));
-  const head = M.mul(headPivot, M.mul(M.rotY(J.headYaw), M.scale(S.head, S.head, S.head)));
+  const head = M.mul(headPivot, M.mul(M.rotY(J.headYaw + lookYaw), M.mul(M.rotX(lookPitch), M.scale(S.head, S.head, S.head))));
   part(cubeMesh, head, 0.84, 0.64, 0.68,
     { color: C_BODY, tex: bodyTex, spec: 0.6, shininess: 70, rim: 0.16 });
   // visor
@@ -1522,6 +1522,22 @@ function placeBubble() {
   bubbleEl.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) translate(-50%,-100%)";
 }
 
+// ---- Lumi watches the pointer: his head turns towards it -------------------
+// The two targets are set by the mouse, and eased towards every frame, so the
+// head turns smoothly instead of snapping. The buttons still add their own
+// offset on top (J.headYaw), so both controls keep working.
+let lookYaw = 0, lookPitch = 0, lookYawT = 0, lookPitchT = 0;
+addEventListener("mousemove", e => {
+  if (mode !== "play" || intro.on) { lookYawT = 0; lookPitchT = 0; return; }
+  const r = canvas.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+  const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+  lookYawT = Math.max(-0.75, Math.min(0.75, nx * 0.62));
+  lookPitchT = Math.max(-0.25, Math.min(0.35, ny * 0.30));
+});
+addEventListener("mouseleave", () => { lookYawT = 0; lookPitchT = 0; });
+
 // the camera drifts round on its own once nobody has touched anything for a while
 let lastInput = 0;
 function touchInput() { lastInput = clock; }
@@ -1833,7 +1849,10 @@ function update(dt) {
     L.speed += (0 - L.speed) * dt * 6;
     L.lookX += (0 - L.lookX) * dt * 4;
   }
-  L.walk += dt * 12.4 * L.speed;   // cadence matched to the 4.2 u/s walk: 0.75 rad steps, one cycle = 2.1 u of stride
+  L.walk += dt * 12.4 * L.speed;
+  const kL = Math.min(1, dt * 5.5);           // the head follows the pointer smoothly
+  lookYaw += (lookYawT - lookYaw) * kL;
+  lookPitch += (lookPitchT - lookPitch) * kL;   // cadence matched to the 4.2 u/s walk: 0.75 rad steps, one cycle = 2.1 u of stride
   if (intro.on) runIntro(dt);            // after the movement maths, so it can hold a walk
 
   for (const b of crates) {
