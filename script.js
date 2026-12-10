@@ -1179,6 +1179,40 @@ const ptSizeBuf = gl.createBuffer();
 });
 
 const flies = [], dust = [], sparks = [];
+// little puffs of dust kicked up where a foot lands (stateful: they age out)
+const puffs = [];
+let lastStep = 0;
+function stepPuffs(dt) {
+  if (L.speed > 0.15) {
+    const step = Math.floor(L.walk / Math.PI);
+    if (step !== lastStep) {
+      lastStep = step;
+      const side = step % 2 ? -1 : 1;
+      const fx = Math.sin(L.heading), fz = Math.cos(L.heading);
+      const px = L.x + Math.cos(L.heading) * 0.30 * side + fx * 0.10;
+      const pz = L.z - Math.sin(L.heading) * 0.30 * side + fz * 0.10;
+      for (let i = 0; i < 5; i++) {
+        puffs.push({
+          x: px + (Math.random() - 0.5) * 0.22,
+          y: 0.06 + Math.random() * 0.10,
+          z: pz + (Math.random() - 0.5) * 0.22,
+          vx: (Math.random() - 0.5) * 0.5 - fx * 0.25,
+          vy: 0.25 + Math.random() * 0.35,
+          vz: (Math.random() - 0.5) * 0.5 - fz * 0.25,
+          t: 0, life: 0.55 + Math.random() * 0.35, sz: 2.6 + Math.random() * 1.6
+        });
+      }
+    }
+  } else lastStep = Math.floor(L.walk / Math.PI);
+  for (let i = puffs.length - 1; i >= 0; i--) {
+    const p = puffs[i];
+    p.t += dt;
+    if (p.t >= p.life) { puffs.splice(i, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+    p.vy -= 0.35 * dt;
+    p.vx *= 1 - 2.0 * dt; p.vz *= 1 - 2.0 * dt;
+  }
+}
 for (let i = 0; i < 150; i++) {
   flies.push({ a: rnd() * 6.28, r: 0.9 + rnd() * 2.6, h: 0.25 + rnd() * 3.2,
                sp: (0.25 + rnd() * 0.9) * (rnd() < 0.5 ? -1 : 1), ph: rnd() * 6.28,
@@ -1221,6 +1255,12 @@ function buildParticles(t) {
     const z = d.z + Math.cos(t * 0.25 + d.ph) * 0.7;
     const a = 0.20 + 0.16 * Math.sin(t + d.ph);
     pushPoint(x, y, z, 0.55 * a, 0.70 * a, 1.0 * a, d.sz);
+  }
+  // the dust a footstep kicks up: it grows and fades as it drifts away
+  for (const p of puffs) {
+    const k = p.t / p.life;
+    const a = (1 - k) * 0.75;
+    pushPoint(p.x, p.y, p.z, 0.66 * a, 0.70 * a, 0.82 * a, p.sz * (1 + k * 2.2));
   }
   // sparks rising near the pillars
   for (const s of sparks) {
@@ -1854,6 +1894,7 @@ function update(dt) {
   lookYaw += (lookYawT - lookYaw) * kL;
   lookPitch += (lookPitchT - lookPitch) * kL;   // cadence matched to the 4.2 u/s walk: 0.75 rad steps, one cycle = 2.1 u of stride
   if (intro.on) runIntro(dt);            // after the movement maths, so it can hold a walk
+  stepPuffs(dt);
 
   for (const b of crates) {
     b.x += b.vx * dt; b.z += b.vz * dt;
