@@ -13,6 +13,6 @@ A 3D robot built from scratch in **raw WebGL** (no three.js, no libraries) for a
 - Size controls scale the head, arms, legs, body or the whole robot at runtime.
 - Click Lumi (or tap him on a phone) and he waves, his eyes brighten and a speech bubble says hello. Left alone, the camera drifts slowly round him.
 
-Controls: WASD to move, mouse drag to orbit, wheel to zoom, Q/E to turn the camera, Space to dance, C to change the light colour, H to hide the panel.
+Controls: WASD to move, mouse drag to orbit, wheel to zoom, Q/E to turn the camera, Space to dance, C to change the light colour, P to save the frame as a PNG, H to hide the panel.
 
 Open `index.html` in Chrome (or any WebGL-capable browser). No server or build step needed.

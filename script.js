@@ -1537,6 +1537,16 @@ function cycleView() {
   if (b) b.classList.toggle("on", viewMode !== 0);
 }
 
+// ---- P: save the current frame as a picture -------------------------------
+// The canvas is drawn at supersampled size, so the file is bigger than the
+// window. It is read straight after a render, while the buffer is still there.
+let shotPending = false;
+function saveShot() {
+  if (shotPending) return;
+  shotPending = true;
+  toast("Saving the picture\u2026");
+}
+
 function toast(msg) {
   toastEl.textContent = msg;
   toastEl.classList.add("show");
@@ -1578,6 +1588,7 @@ addEventListener("keydown", e => {
   else if (e.code === "KeyV") setMode(mode === "cinema" ? "play" : "cinema");
   else if (e.code === "KeyC") { colorIdx = (colorIdx + 1) % lightColors.length; toast("Light: " + lightColors[colorIdx].name); }
   else if (e.code === "KeyH") hudEl.classList.toggle("hidden");
+  else if (e.code === "KeyP") saveShot();
   else if (e.code === "Digit3" || e.code === "Numpad3") cycleView();
   else if (e.code === "Escape") setMode("play");
   if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
@@ -2370,6 +2381,18 @@ function frame(ms) {
   update(dt);
   render();
   placeBubble();
+  if (shotPending) {
+    shotPending = false;
+    try {
+      const a = document.createElement("a");
+      a.download = "lumi.png";
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      toast("Saved lumi.png");
+    } catch (err) {
+      toast("Could not save the picture");
+    }
+  }
   requestAnimationFrame(frame);
 }
 
