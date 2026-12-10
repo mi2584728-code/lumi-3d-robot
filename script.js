@@ -1181,6 +1181,16 @@ const ptSizeBuf = gl.createBuffer();
 const flies = [], dust = [], sparks = [];
 // little puffs of dust kicked up where a foot lands (stateful: they age out)
 const puffs = [];
+// a pool of his own light on the floor, which trails a little behind him
+const pool = { x: 0, z: 0, ready: false };
+// the two energy rings that orbit his body
+const RINGS = [{ rad: 1.36, tilt: 0.30, sp: 0.55, a: 0.60, dy: 0.12 }, { rad: 1.05, tilt: -0.45, sp: -0.85, a: 0.36, dy: -0.16 }];
+function stepPool(dt) {
+  if (!pool.ready) { pool.x = L.x; pool.z = L.z; pool.ready = true; return; }
+  const k = Math.min(1, dt * 5.0);
+  pool.x += (L.x - pool.x) * k;
+  pool.z += (L.z - pool.z) * k;
+}
 // rings of light that run out along the floor when he greets someone or spins
 const shock = [];
 function burstShock(x, z, col) {
@@ -1909,6 +1919,7 @@ function update(dt) {
   if (intro.on) runIntro(dt);            // after the movement maths, so it can hold a walk
   stepPuffs(dt);
   stepShock(dt);
+  stepPool(dt);
 
   for (const b of crates) {
     b.x += b.vx * dt; b.z += b.vz * dt;
@@ -2135,6 +2146,20 @@ function render() {
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
   gl.depthMask(false);
   if (!isHidden("halo")) { drawHalo(lightPos, 2.4, glow, 0.45); drawHalo(lightPos, 6.5, glow, 0.13); }
+  // the light he throws down onto the floor, breathing with the thruster
+  if (!isHidden("halo")) {
+    const br = 0.34 + 0.06 * Math.sin(clock * 2.2), sc = 7.0 + 0.25 * Math.sin(clock * 2.2);
+    drawSoftQuad(M.mul(M.translate(pool.x, 0.045, pool.z), M.scale(sc, 1, sc)), glow, br);
+    drawSoftQuad(M.mul(M.translate(pool.x, 0.05, pool.z), M.scale(sc * 0.42, 1, sc * 0.42)), glow, br * 0.9);
+  }
+  // two thin rings of energy circling him, tilted, turning in opposite directions
+  if (!isHidden("halo")) {
+    for (const r of RINGS) {
+      const m = M.mul(M.mul(M.translate(L.x, 1.02 + r.dy, L.z), M.rotY(clock * r.sp)), M.rotZ(r.tilt));
+      drawMesh(ringMesh, M.mul(m, M.scale(r.rad * 2, 1, r.rad * 2)),
+        { color: glow, emissive: 2.3, alpha: r.a, spec: 0, rim: 0, noShadow: true });
+    }
+  }
   if (!isHidden("particles")) { buildParticles(clock); drawParticles(); }
   for (const s of shock) {
     if (s.t < 0) continue;
