@@ -1001,7 +1001,7 @@ function drawRobot(t, root) {
   // ---- arms: shoulder -> upper arm -> elbow -> forearm -> hand ----
   // side +1 is the right-hand side of the screen, side -1 the left-hand side.
   for (const side of [-1, 1]) {
-    const lift = side > 0 ? J.armR : J.armL;
+    const lift = (side > 0 ? J.armR : J.armL) + STRETCH.k * 2.3;
     const bend = side > 0 ? J.elbowR : J.elbowL;
     const shoulder = M.mul(root, M.translate(side * 0.58 * b, 0.30 * b, 0));
     part(sphereMesh, shoulder, 0.30, 0.30, 0.30, { color: C_DARK, tex: darkTex, spec: 0.8, shininess: 90 });
@@ -1197,6 +1197,20 @@ const JUMP = { v: 0, y: 0, on: false };
 const BLINK = { t: 0, next: 1.8 + Math.random() * 2.2, k: 1, dbl: false };
 // once nobody has touched him for a few seconds he glances around the room, and
 // the beam on his visor sweeps with him
+// left alone for a long while he stretches: both arms up, head back, then relaxes
+const STRETCH = { k: 0, t: -1, next: 11 };
+function stepStretch(dt) {
+  const idle = clock - lastInput;
+  if (STRETCH.t < 0) {
+    if (idle > STRETCH.next && mode === "play" && !intro.on && !greet.on && !JUMP.on && L.speed < 0.05) STRETCH.t = 0;
+    STRETCH.k += (0 - STRETCH.k) * Math.min(1, dt * 6);
+    return;
+  }
+  STRETCH.t += dt;
+  const t = STRETCH.t, L2 = 3.2;
+  STRETCH.k = Math.min(1, t / 0.8, Math.max(0, (L2 - t) / 0.9)) + Math.sin(t * 5) * 0.03;
+  if (idle < 1 || t > L2) { STRETCH.t = -1; STRETCH.next = idle + 10 + Math.random() * 8; }
+}
 const GLANCE = { yaw: 0, pitch: 0, t: 0 };
 function stepGlance(dt) {
   GLANCE.t += dt;
@@ -1206,6 +1220,7 @@ function stepGlance(dt) {
     wy = Math.sin(GLANCE.t * 0.62) * 0.40 + Math.sin(GLANCE.t * 1.51 + 0.7) * 0.13;
     wp = Math.sin(GLANCE.t * 0.41 + 2.0) * 0.12;
   }
+  if (STRETCH.k > 0.02) { wy *= 1 - STRETCH.k; wp = -0.38 * STRETCH.k; }
   const k = Math.min(1, dt * 2.2);
   GLANCE.yaw += (wy - GLANCE.yaw) * k;
   GLANCE.pitch += (wp - GLANCE.pitch) * k;
@@ -2013,6 +2028,7 @@ function update(dt) {
   stepPet(dt);
   stepJump(dt);
   stepBlink(dt);
+  stepStretch(dt);
   stepGlance(dt);
 
   for (const b of crates) {
