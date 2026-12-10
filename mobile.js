@@ -87,6 +87,37 @@
     border-color: #8ef3ff;
   }
 
+  /* With the sheet open the scene shrinks to the part of the screen the sheet
+     does not cover, so Lumi stays in view while you press the joint buttons.
+     Before this the sheet sat over the middle of the canvas and the robot was
+     hidden at the exact moment you were driving it.
+     Portrait: the sheet is a bottom panel. Landscape: it becomes a right-hand
+     panel, because a bottom panel on a 390px-tall screen leaves a 90px sliver
+     of scene with the robot out of frame. */
+  body.dock-open #glcanvas { transition: height .3s ease, width .3s ease; }
+
+  @media (orientation: portrait) {
+    body.dock-open #glcanvas {
+      bottom: calc(var(--m-dock-h, 300px) + 56px);
+      height: calc(100% - var(--m-dock-h, 300px) - 56px);
+    }
+  }
+
+  @media (orientation: landscape) {
+    #dock {
+      left: auto; right: 0; top: 0; bottom: 0;
+      width: 46vw; max-height: none;
+      border-top: 0; border-left: 1px solid rgba(96, 214, 255, .28);
+      transform: translateX(105%);
+    }
+    #dock.open { transform: none; }
+    #mdockbtn { left: 8px; right: auto; width: 168px; }
+    body.dock-open #glcanvas {
+      right: var(--m-dock-w, 46vw);
+      width: calc(100% - var(--m-dock-w, 46vw));
+    }
+  }
+
   #toast {
     bottom: 108px; max-width: 90vw; white-space: normal; text-align: center;
     font-size: 12px; padding: 8px 14px;
@@ -133,8 +164,19 @@
     hudBtn.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
+  /* the CSS needs the real height (portrait) and width (landscape) of the
+     sheet to know how much of the canvas to leave visible */
+  function measureDock() {
+    var r = dock.getBoundingClientRect();
+    var root = document.documentElement.style;
+    root.setProperty("--m-dock-h", Math.round(r.height) + "px");
+    root.setProperty("--m-dock-w", Math.round(r.width) + "px");
+  }
+
   function setDock(open) {
+    if (open) measureDock();
     dock.classList.toggle("open", open);
+    document.body.classList.toggle("dock-open", open);
     dockBtn.classList.toggle("on", open);
     dockBtn.setAttribute("aria-expanded", open ? "true" : "false");
     dockBtn.textContent = open ? "Close controls" : "Robot controls";
@@ -209,6 +251,11 @@
     }, 2600);
     stage.addEventListener("touchstart", function () { hinted = true; }, { passive: true, once: true });
   }
+
+  /* a rotated phone or a resized window changes the sheet's size */
+  addEventListener("resize", function () {
+    if (dock.classList.contains("open")) measureDock();
+  });
 
   /* leaving compact mode puts the desktop interface back as it was */
   function onChange() {
