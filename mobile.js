@@ -51,10 +51,14 @@
     max-height: 44vh; overflow-y: auto;
   }
 
-  /* the joint buttons become a sheet that slides up from the bottom */
+  /* the joint buttons become a sheet that slides up from the bottom.
+     nowrap matters: the desktop rule wraps, and a wrapping column stacks its
+     groups sideways, so the last four groups (knees, robot, size, modes) end
+     up in a second column parked off the left edge where nobody can reach
+     them. One column, scrolling downwards only. */
   #dock {
-    bottom: 56px; max-height: 56vh; overflow-y: auto;
-    flex-direction: column; align-items: stretch; gap: 9px;
+    bottom: 56px; max-height: 56vh; overflow-y: auto; overflow-x: hidden;
+    flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 9px;
     padding: 10px 12px 14px;
     transform: translateY(calc(100% + 160px));
     transition: transform .3s ease;
@@ -96,6 +100,8 @@
   #hud li { display: none; }
   #hud ul { margin-top: 0; }
   #mhudbtn { display: none; }
+  /* the canvas handles the finger itself, so the page must not pan or zoom */
+  #glcanvas { touch-action: none; }
 }
 `;
 
@@ -142,6 +148,67 @@
   dockBtn.addEventListener("click", function () {
     setDock(!dock.classList.contains("open"));
   });
+
+  /* ------------------------- camera by finger -------------------------
+     On a phone there is no mouse, so without this the scene is a fixed
+     picture: one finger drags the camera round, two fingers pinch to zoom,
+     exactly the two things the wheel and the mouse do on a desktop. */
+  var stage = document.getElementById("glcanvas");
+  var cam = { x: 0, y: 0, down: false, pinch: 0 };
+
+  function spread(t) {
+    var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  if (stage && typeof L !== "undefined") {
+    stage.addEventListener("touchstart", function (e) {
+      endIntro();
+      if (e.touches.length === 1) {
+        cam.down = true; cam.pinch = 0;
+        cam.x = e.touches[0].clientX; cam.y = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        cam.down = false; cam.pinch = spread(e.touches);
+      }
+    }, { passive: true });
+
+    stage.addEventListener("touchmove", function (e) {
+      if (e.touches.length === 1 && cam.down && mode === "play") {
+        var t = e.touches[0];
+        L.camYaw -= (t.clientX - cam.x) * 0.007;
+        L.camPitch = Math.max(0.05, Math.min(1.25, L.camPitch + (t.clientY - cam.y) * 0.006));
+        cam.x = t.clientX; cam.y = t.clientY;
+        e.preventDefault();
+      } else if (e.touches.length === 2) {
+        var d = spread(e.touches);
+        if (cam.pinch) {
+          L.camDist = Math.max(4.5, Math.min(17, L.camDist + (cam.pinch - d) * 0.022));
+        }
+        cam.pinch = d;
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    stage.addEventListener("touchend", function (e) {
+      if (e.touches.length === 0) { cam.down = false; cam.pinch = 0; }
+      else if (e.touches.length === 1) {
+        cam.down = true; cam.pinch = 0;
+        cam.x = e.touches[0].clientX; cam.y = e.touches[0].clientY;
+      }
+    }, { passive: true });
+  }
+
+  /* one short hint, once, for someone who has never seen the scene before */
+  var coarse = window.matchMedia("(hover: none) and (pointer: coarse)");
+  if (coarse.matches) {
+    var hinted = false;
+    setTimeout(function () {
+      if (hinted || !document.body.contains(stage)) return;
+      hinted = true;
+      if (typeof toast === "function") toast("اسحب بإصبعك لتدوير المشهد · إصبعين للتقريب");
+    }, 2600);
+    stage.addEventListener("touchstart", function () { hinted = true; }, { passive: true, once: true });
+  }
 
   /* leaving compact mode puts the desktop interface back as it was */
   function onChange() {
