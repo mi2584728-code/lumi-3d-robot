@@ -1181,6 +1181,29 @@ const ptSizeBuf = gl.createBuffer();
 const flies = [], dust = [], sparks = [];
 // little puffs of dust kicked up where a foot lands (stateful: they age out)
 const puffs = [];
+// Jumping: a short hop with a landing thump that throws a ring out and dust up
+const JUMP = { v: 0, y: 0, on: false };
+function startJump() {
+  if (JUMP.on || intro.on || mode !== "play") return;
+  JUMP.on = true; JUMP.v = 6.0;
+  touchInput();
+}
+function stepJump(dt) {
+  if (!JUMP.on) return;
+  JUMP.v -= 16.0 * dt;
+  JUMP.y += JUMP.v * dt;
+  if (JUMP.y <= 0) {
+    JUMP.y = 0; JUMP.v = 0; JUMP.on = false;
+    burstShock(L.x, L.z, glow);
+    for (let i = 0; i < 10; i++) {
+      const a = Math.random() * Math.PI * 2, rr = 0.18 + Math.random() * 0.35;
+      puffs.push({ x: L.x + Math.cos(a) * rr, y: 0.06 + Math.random() * 0.08, z: L.z + Math.sin(a) * rr,
+        vx: Math.cos(a) * (1.1 + Math.random()), vy: 0.5 + Math.random() * 0.5, vz: Math.sin(a) * (1.1 + Math.random()),
+        t: 0, life: 0.5 + Math.random() * 0.3, sz: 2.4 + Math.random() * 1.4 });
+    }
+  }
+}
+
 // A little companion orb that floats at his shoulder and follows him around
 const PET = { x: 0, y: 2.0, z: 0, ready: false, lean: 0 };
 function stepPet(dt) {
@@ -1188,7 +1211,7 @@ function stepPet(dt) {
   const fx = Math.sin(L.heading), fz = Math.cos(L.heading);
   const rx = Math.cos(L.heading), rz = -Math.sin(L.heading);
   const tx = L.x + rx * 1.55 - fx * 0.20, tz = L.z + rz * 1.55 - fz * 0.20;
-  const ty = 2.15 + Math.sin(clock * 1.6) * 0.11;
+  const ty = 2.15 + Math.sin(clock * 1.6) * 0.11 + JUMP.y * 0.55;
   const k = Math.min(1, dt * 2.4);
   PET.x += (tx - PET.x) * k;
   PET.z += (tz - PET.z) * k;
@@ -1692,6 +1715,7 @@ addEventListener("keydown", e => {
   else if (e.code === "KeyM") setMode(mode === "square" ? "play" : "square");
   else if (e.code === "KeyV") setMode(mode === "cinema" ? "play" : "cinema");
   else if (e.code === "KeyC") { colorIdx = (colorIdx + 1) % lightColors.length; toast("Light: " + lightColors[colorIdx].name); }
+  else if (e.code === "KeyJ") startJump();
   else if (e.code === "KeyH") hudEl.classList.toggle("hidden");
   else if (e.code === "KeyP") saveShot();
   else if (e.code === "Digit3" || e.code === "Numpad3") cycleView();
@@ -1947,6 +1971,7 @@ function update(dt) {
   stepShock(dt);
   stepPool(dt);
   stepPet(dt);
+  stepJump(dt);
 
   for (const b of crates) {
     b.x += b.vx * dt; b.z += b.vz * dt;
@@ -2085,7 +2110,7 @@ function bindTex(unit, tex, loc) {
 function robotRoot() {
   const bob = Math.sin(clock * 2.2) * 0.06;
   const tilt = L.speed * 0.14;
-  let m = M.translate(L.x, 1.55 + bob, L.z);
+  let m = M.translate(L.x, 1.55 + bob + JUMP.y, L.z);
   m = M.mul(m, M.rotY(L.heading + L.spin));
   m = M.mul(m, M.rotX(tilt));
   // "whole robot" size: scale about the feet, so growing never sinks it
