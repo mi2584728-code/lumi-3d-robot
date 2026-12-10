@@ -913,6 +913,7 @@ function resetPose() {
 }
 
 let lightPos = [0, 3, 0];
+let headPos = [0, 3, 0], headFwd = [0, 0, 1];
 let glow = lightColors[0].rgb;
 let clock = 0;
 let viewProj = M.identity();
@@ -962,11 +963,14 @@ function drawRobot(t, root) {
     { color: [0.55, 0.62, 0.78], tex: darkTex, spec: 1.4, shininess: 140, rim: 0.3 });
   // eyes: two glowing capsules, they blink and glance sideways (and light up
   // when he is saying hello)
-  const blink = (t % 4.2) < 0.10 ? 0.12 : 1;
-  const eyeGlow = greet.on ? 3.9 : 2.8;
+  // his eyes carry his mood: wide and bright mid-jump, a happy squint while he
+  // says hello, and an ordinary blink the rest of the time
+  const ex = greet.on ? { sx: 1.20, sy: 0.46, gl: 3.9 }
+           : JUMP.y > 0.05 ? { sx: 1.06, sy: 1.24, gl: 3.4 }
+           : { sx: 1.00, sy: 1.00, gl: 2.8 };
   for (const sx of [-0.17, 0.17]) {
-    part(sphereMesh, M.mul(head, M.translate(sx + L.lookX * 0.05, 0.02, 0.35)), 0.17, 0.15 * blink, 0.10,
-      { color: glow, emissive: eyeGlow, spec: 0 });
+    part(sphereMesh, M.mul(head, M.translate(sx + L.lookX * 0.05, 0.02, 0.35)), 0.17 * ex.sx, 0.15 * ex.sy * BLINK.k, 0.10,
+      { color: glow, emissive: ex.gl, spec: 0 });
   }
   // ears and antenna mast
   for (const sx of [-1, 1]) {
@@ -981,6 +985,12 @@ function drawRobot(t, root) {
   const orb = M.mul(head, M.mul(M.translate(0, 0.62, 0), M.mul(M.rotY(t * 2.0), M.rotX(t * 1.3))));
   part(sphereMesh, orb, 0.26, 0.26, 0.26, { color: [1, 1, 1], emissive: 2.2, spec: 0 });
   lightPos = orbPos;
+  headPos = M.point(head, [0, 0.02, 0.36]);
+  {
+    const o = M.point(head, [0, 0, 0]), f = M.point(head, [0, 0, 1]);
+    const dx = f[0] - o[0], dy = f[1] - o[1], dz = f[2] - o[2], dl = Math.hypot(dx, dy, dz) || 1;
+    headFwd = [dx / dl, dy / dl, dz / dl];
+  }
   // three little satellites orbiting the orb
   for (let i = 0; i < 3; i++) {
     const a = t * 2.4 + i * 2.094;
@@ -1183,6 +1193,21 @@ const flies = [], dust = [], sparks = [];
 const puffs = [];
 // Jumping: a short hop with a landing thump that throws a ring out and dust up
 const JUMP = { v: 0, y: 0, on: false };
+// eyes blink on their own rhythm, and every so often twice in a row
+const BLINK = { t: 0, next: 1.8 + Math.random() * 2.2, k: 1, dbl: false };
+function stepBlink(dt) {
+  BLINK.t += dt;
+  if (BLINK.t >= BLINK.next) {
+    BLINK.t = 0;
+    BLINK.dbl = Math.random() < 0.3;
+    BLINK.next = 2.6 + Math.random() * 3.6;
+  }
+  const b = BLINK.t, close = (u) => 0.08 + 0.92 * Math.abs(u / 0.075 - 1);
+  let k = 1;
+  if (b < 0.15) k = close(b);
+  else if (BLINK.dbl && b > 0.21 && b < 0.36) k = close(b - 0.21);
+  BLINK.k = Math.max(0.08, Math.min(1, k));
+}
 function startJump() {
   if (JUMP.on || intro.on || mode !== "play") return;
   JUMP.on = true; JUMP.v = 6.0;
@@ -1972,6 +1997,7 @@ function update(dt) {
   stepPool(dt);
   stepPet(dt);
   stepJump(dt);
+  stepBlink(dt);
 
   for (const b of crates) {
     b.x += b.vx * dt; b.z += b.vz * dt;
@@ -2203,6 +2229,19 @@ function render() {
     const br = 0.34 + 0.06 * Math.sin(clock * 2.2), sc = 7.0 + 0.25 * Math.sin(clock * 2.2);
     drawSoftQuad(M.mul(M.translate(pool.x, 0.045, pool.z), M.scale(sc, 1, sc)), glow, br);
     drawSoftQuad(M.mul(M.translate(pool.x, 0.05, pool.z), M.scale(sc * 0.42, 1, sc * 0.42)), glow, br * 0.9);
+  }
+  // the visor throws a soft beam where he looks, and a spot where it lands
+  if (!isHidden("halo") && !isHidden("robot") && mode !== "square") {
+    const hp = headPos, f = headFwd;
+    const len = f[1] < -0.08 ? Math.min(4.2, (hp[1] - 0.05) / -f[1]) : 3.2;
+    for (let i = 1; i <= 6; i++) {
+      const u = i / 6, d = len * u;
+      drawHalo([hp[0] + f[0] * d, Math.max(0.06, hp[1] + f[1] * d), hp[2] + f[2] * d],
+        0.22 + 1.05 * u * u, glow, 0.20 * (1 - 0.55 * u));
+    }
+    const ex = hp[0] + f[0] * len, ez = hp[2] + f[2] * len;
+    drawSoftQuad(M.mul(M.translate(ex, 0.055, ez), M.scale(2.6, 1, 2.6)), glow, 0.30);
+    drawSoftQuad(M.mul(M.translate(ex, 0.06, ez), M.scale(1.1, 1, 1.1)), glow, 0.34);
   }
   // two thin rings of energy circling him, tilted, turning in opposite directions
   if (!isHidden("halo")) {
