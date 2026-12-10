@@ -1181,6 +1181,18 @@ const ptSizeBuf = gl.createBuffer();
 const flies = [], dust = [], sparks = [];
 // little puffs of dust kicked up where a foot lands (stateful: they age out)
 const puffs = [];
+// rings of light that run out along the floor when he greets someone or spins
+const shock = [];
+function burstShock(x, z, col) {
+  shock.push({ x, z, col: [col[0], col[1], col[2]], t: -0.10, life: 1.05 });
+  shock.push({ x, z, col: [col[0], col[1], col[2]], t: -0.34, life: 1.15 });
+}
+function stepShock(dt) {
+  for (let i = shock.length - 1; i >= 0; i--) {
+    shock[i].t += dt;
+    if (shock[i].t >= shock[i].life) shock.splice(i, 1);
+  }
+}
 let lastStep = 0;
 function stepPuffs(dt) {
   if (L.speed > 0.15) {
@@ -1519,6 +1531,7 @@ function startGreet() {
   if (greet.on || intro.on || mode !== "play") return;
   greet.on = true;
   greet.t = 0;
+  burstShock(L.x, L.z, glow);
   bubbleEl.classList.add("show");
   touchInput();
 }
@@ -1895,6 +1908,7 @@ function update(dt) {
   lookPitch += (lookPitchT - lookPitch) * kL;   // cadence matched to the 4.2 u/s walk: 0.75 rad steps, one cycle = 2.1 u of stride
   if (intro.on) runIntro(dt);            // after the movement maths, so it can hold a walk
   stepPuffs(dt);
+  stepShock(dt);
 
   for (const b of crates) {
     b.x += b.vx * dt; b.z += b.vz * dt;
@@ -2122,6 +2136,12 @@ function render() {
   gl.depthMask(false);
   if (!isHidden("halo")) { drawHalo(lightPos, 2.4, glow, 0.45); drawHalo(lightPos, 6.5, glow, 0.13); }
   if (!isHidden("particles")) { buildParticles(clock); drawParticles(); }
+  for (const s of shock) {
+    if (s.t < 0) continue;
+    const k = s.t / s.life, e = 1 - k;
+    drawMesh(ringMesh, M.mul(M.translate(s.x, 0.04, s.z), M.scale(1.5 + k * 8.5, 1, 1.5 + k * 8.5)),
+      { color: s.col, emissive: 2.4, alpha: 0.9 * e * e, spec: 0, rim: 0, noShadow: true });
+  }
   gl.depthMask(true);
   gl.disable(gl.BLEND);
 
