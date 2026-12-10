@@ -955,7 +955,7 @@ function drawRobot(t, root) {
 
   // ---- head: bobs, turns with the head button, scales with the size buttons ----
   const headPivot = M.mul(root, M.translate(0, 0.98 + Math.sin(t * 2.0 + 1.1) * 0.045, 0));
-  const head = M.mul(headPivot, M.mul(M.rotY(J.headYaw + lookYaw), M.mul(M.rotX(lookPitch), M.scale(S.head, S.head, S.head))));
+  const head = M.mul(headPivot, M.mul(M.rotY(J.headYaw + lookYaw + GLANCE.yaw), M.mul(M.rotX(lookPitch + GLANCE.pitch), M.scale(S.head, S.head, S.head))));
   part(cubeMesh, head, 0.84, 0.64, 0.68,
     { color: C_BODY, tex: bodyTex, spec: 0.6, shininess: 70, rim: 0.16 });
   // visor
@@ -1195,6 +1195,21 @@ const puffs = [];
 const JUMP = { v: 0, y: 0, on: false };
 // eyes blink on their own rhythm, and every so often twice in a row
 const BLINK = { t: 0, next: 1.8 + Math.random() * 2.2, k: 1, dbl: false };
+// once nobody has touched him for a few seconds he glances around the room, and
+// the beam on his visor sweeps with him
+const GLANCE = { yaw: 0, pitch: 0, t: 0 };
+function stepGlance(dt) {
+  GLANCE.t += dt;
+  const idle = clock - lastInput;
+  let wy = 0, wp = 0;
+  if (idle > 3.0 && mode === "play" && !intro.on) {
+    wy = Math.sin(GLANCE.t * 0.62) * 0.40 + Math.sin(GLANCE.t * 1.51 + 0.7) * 0.13;
+    wp = Math.sin(GLANCE.t * 0.41 + 2.0) * 0.12;
+  }
+  const k = Math.min(1, dt * 2.2);
+  GLANCE.yaw += (wy - GLANCE.yaw) * k;
+  GLANCE.pitch += (wp - GLANCE.pitch) * k;
+}
 function stepBlink(dt) {
   BLINK.t += dt;
   if (BLINK.t >= BLINK.next) {
@@ -1998,6 +2013,7 @@ function update(dt) {
   stepPet(dt);
   stepJump(dt);
   stepBlink(dt);
+  stepGlance(dt);
 
   for (const b of crates) {
     b.x += b.vx * dt; b.z += b.vz * dt;
