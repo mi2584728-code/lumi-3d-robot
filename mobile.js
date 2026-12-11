@@ -36,7 +36,9 @@
   /* the credit stays on a phone: it is the only place a visitor can see who
      built the robot and where the code is. One compact line under the title. */
   #credit { display: block; margin-top: 6px; padding-top: 6px; font-size: 10px; line-height: 1.5; }
-  #credit > span { display: none; }
+  /* The project line stays on a phone too: a visitor who has never seen the
+     page needs to know what it is, not only who built it. */
+  #credit > span { display: block; margin-top: 2px; font-size: 9.5px; letter-spacing: .2px; opacity: .75; }
   #credit b { display: inline; font-size: 11px; letter-spacing: .3px; }
   #credit a { font-size: 10px; margin-left: 10px; }
   #hud.open ul { display: block; }
