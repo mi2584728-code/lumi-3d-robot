@@ -33,7 +33,12 @@
   #hud h1 { font-size: 15px; letter-spacing: 3px; margin: 0; }
   #hud h1 span { display: none; }
   #hud ul { display: none; margin-top: 8px; max-height: 40vh; overflow-y: auto; }
-  #credit { display: none; }
+  /* the credit stays on a phone: it is the only place a visitor can see who
+     built the robot and where the code is. One compact line under the title. */
+  #credit { display: block; margin-top: 6px; padding-top: 6px; font-size: 10px; line-height: 1.5; }
+  #credit > span { display: none; }
+  #credit b { display: inline; font-size: 11px; letter-spacing: .3px; }
+  #credit a { font-size: 10px; margin-left: 10px; }
   #hud.open ul { display: block; }
 
   #mhudbtn {
