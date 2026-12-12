@@ -589,10 +589,16 @@
     try { wide = matchMedia("(min-width: 760px) and (min-height: 521px)").matches; } catch (e) {}
     if (!wide) { tools.style.bottom = ""; tools.style.top = ""; tools.style.transform = ""; return; }
     var d = document.getElementById("dock");
-    var h = d ? Math.round(d.getBoundingClientRect().height) : 0;
-    tools.style.top = "auto";
+    var hud = document.getElementById("hud");
+    var colH = Math.round(tools.getBoundingClientRect().height) || 160;
+    var dockTop = d ? Math.round(d.getBoundingClientRect().top) : innerHeight;
+    /* the panel above ends somewhere different in each mode, so the column
+       starts just under it instead of at a fixed height */
+    var top = (hud && hud.offsetHeight) ? Math.round(hud.getBoundingClientRect().bottom) + 14 : 14;
+    if (top + colH > dockTop - 12) top = Math.max(14, dockTop - 12 - colH);
+    tools.style.bottom = "";
     tools.style.transform = "none";
-    tools.style.bottom = (h + 18) + "px";
+    tools.style.top = top + "px";
   }
   placeTools();
   addEventListener("resize", placeTools);
