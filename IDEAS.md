@@ -137,7 +137,7 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 
 [ ] 104. A PNG export of the canvas at double resolution
 [ ] 105. A short video export of a movement
-[ ] 106. A share link that carries the current pose
+[x] 106. A share link that carries the current pose
 [ ] 107. An embed snippet for the report page
 [ ] 108. A caption under the canvas naming the project and the author
 [ ] 109. A link to the garage project from the robot page
@@ -532,3 +532,12 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 [!] 448. A decision on whether Lumi keeps the current name in public
 [!] 449. A decision on whether to publish the pose library as a separate demo
 [!] 450. A word on whether the garage cross-link belongs on this page
+
+## Added this round
+
+[x] 451. A save button that keeps the pose the visitor is standing in
+[x] 452. A restore button that brings that pose back
+[x] 453. A link button that copies a URL carrying the pose, applied on open
+[x] 454. The tools column moves to the right edge on a wide screen, clear of the panel
+[ ] 455. On a phone, collapse the three pose buttons behind one menu, the column is nine buttons tall
+[ ] 456. Show which pose is saved on the restore button itself
