@@ -79,8 +79,8 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 
 [x] 58. A checklist panel of the graded movements with run buttons and key hints
 [x] 59. Defence mode that hides the teaching panels during a presentation
-[ ] 60. A progress count in the checklist header
-[ ] 61. Tick marks that persist between visits
+[x] 60. A progress count in the checklist header
+[x] 61. Tick marks that persist between visits
 [ ] 62. A print sheet of every command, for handing out in the hall
 [!] 63. Deliver the printed sheet to the hall, which needs the owner
 [ ] 64. A step-by-step mode that explains one transformation at a time
@@ -541,3 +541,4 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 [x] 454. The tools column moves to the right edge on a wide screen, clear of the panel
 [ ] 455. On a phone, collapse the three pose buttons behind one menu, the column is nine buttons tall
 [ ] 456. Show which pose is saved on the restore button itself
+[x] 457. A done mark on each checklist row once it has been run
