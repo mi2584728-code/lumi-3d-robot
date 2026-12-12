@@ -22,8 +22,22 @@
 <meta name="twitter:title" content="Lumi - the hover robot (raw WebGL)">
 <meta name="twitter:description" content="A 3D robot built from scratch in raw WebGL: hand-written matrix maths, shaders and a walk cycle. Computer Graphics project by Mohamed Ibrahem.">
 <link rel="stylesheet" href="style.css">
+<style>
+/* shown until the scene draws its first frame, so a slow connection sees this
+   instead of a black rectangle; extras.js removes it */
+#boot { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 10px; background: #070d18;
+  color: #8ef3ff; font: 600 13px/1 "Segoe UI", Tahoma, Arial, sans-serif;
+  letter-spacing: 2px; transition: opacity .35s ease; }
+#boot b { font-size: 26px; letter-spacing: 8px; }
+#boot span { color: #7d9bbd; font-size: 11px; letter-spacing: 1px; }
+#boot.out { opacity: 0; }
+</style>
 </head>
 <body>
+
+<!-- loading panel, removed once the first frame is drawn -->
+<div id="boot"><b>LUMI</b><span>بنجهّز المشهد…</span></div>
 
 <!-- The whole scene is drawn into this one canvas -->
 <canvas id="glcanvas"></canvas>
