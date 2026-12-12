@@ -166,7 +166,7 @@
     var t = a.ctx.currentTime;
     a.master.gain.cancelScheduledValues(t);
     a.master.gain.setTargetAtTime(soundOn ? 1 : 0, t, 0.15);
-    soundBtn.textContent = soundOn ? "♪ صوت" : "🔇 كتم";
+    soundBtn.textContent = soundOn ? "🔇 كتم" : "♪ صوت";
     soundBtn.classList.toggle("on", soundOn);
     if (soundOn) blip(660);
   });
@@ -174,6 +174,9 @@
   /* the joint buttons in the dock get a soft click while the sound is on */
   var dock = document.getElementById("dock");
   if (dock) dock.addEventListener("pointerdown", function () { blip(480); }, true);
+
+  /* a small hook so the state can be checked without listening */
+  window.lumiSoundOn = function () { return soundOn; };
 
   /* ---------------------------- day / night ---------------------------- */
   var day = false;
