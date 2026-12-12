@@ -483,8 +483,10 @@
     ["عرض سينمائي", "Cinematic", function () { setMode("cinema"); }],
     ["شكل / نورمال / إضاءة", "Shading", function () { hit('[data-cmd="view"]'); }],
     ["إعادة ضبط", "Reset", function () {
-      hit('[data-cmd="reset"]');
+      hit('[data-cmd="reset"]');          // joints, size and walk, as the dock does
       setMode("play");
+      if (typeof window.lumiSetDay === "function") window.lumiSetDay(false);
+      camHero();                           // back to the hero angle
     }]
   ];
 
@@ -662,6 +664,50 @@
     }
     requestAnimationFrame(tick);
   })(performance.now());
+
+  /* ---------------------------- defence mode ---------------------------
+     One switch that puts the page back to just the graded work: the joint
+     dock and the demos, without the camera angles, poses, tour, colour
+     picker or the floating pills. Nothing is removed, only hidden, so the
+     full page is one press away.
+     -------------------------------------------------------------------- */
+  var defOn = false;
+  var defBtn = document.createElement("button");
+  defBtn.className = "lbtn";
+  defBtn.type = "button";
+  defBtn.textContent = "وضع المناقشة";
+  defBtn.title = "يخفي الإضافات ويسيب الأساسيات للمناقشة";
+  defBtn.addEventListener("click", function () {
+    defOn = !defOn;
+    document.body.classList.toggle("defence", defOn);
+    defBtn.classList.toggle("on", defOn);
+    if (defOn && exam.classList.contains("show")) setExam(false);
+    placeTools();
+  });
+  tools.appendChild(defBtn);
+
+  var dcss = document.createElement("style");
+  dcss.textContent =
+    "body.defence #dock .dgroup:nth-child(n+9) { display: none; }" +
+    "body.defence #lpad, body.defence #lread { display: none !important; }";
+  document.head.appendChild(dcss);
+
+  /* --------------------------- first paint -----------------------------
+     index.html shows a small panel over the canvas until the scene draws its
+     first frame, so a slow connection sees "loading" instead of a black
+     rectangle. It is removed here, once. */
+  var boot = document.getElementById("boot");
+  if (boot) {
+    var gone = false;
+    (function drop() {
+      if (gone) return;
+      gone = true;
+      boot.classList.add("out");
+      setTimeout(function () { if (boot.parentNode) boot.parentNode.removeChild(boot); }, 400);
+    });
+    requestAnimationFrame(function () { requestAnimationFrame(drop); });
+    setTimeout(drop, 4000);              // never leave it up, whatever happens
+  }
 
   var numBtn = document.createElement("button");
   numBtn.className = "lbtn";
