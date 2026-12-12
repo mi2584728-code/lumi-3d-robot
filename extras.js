@@ -899,5 +899,11 @@
     }, 900);
   }
 
+  /* nine buttons in one column now reach up into the panel on a wide screen,
+     so on anything wider than a phone the column moves to the free right edge */
+  var css = document.createElement("style");
+  css.textContent = "@media (min-width:900px){#ltools{left:auto;right:14px;top:50%;transform:translateY(-50%);align-items:flex-end}}";
+  document.head.appendChild(css);
+
   window.lumiPose = { save: grab, apply: apply, encode: encode, decode: decode };
 })();
