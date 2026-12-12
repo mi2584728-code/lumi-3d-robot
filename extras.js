@@ -593,8 +593,14 @@
   function placeTools() {
     var wide = false;
     try { wide = matchMedia("(min-width: 760px) and (min-height: 521px)").matches; } catch (e) {}
-    if (!wide) { tools.style.bottom = ""; tools.style.top = ""; tools.style.transform = ""; return; }
+    var rd = document.getElementById("lread");
+    if (!wide) {
+      tools.style.bottom = ""; tools.style.top = ""; tools.style.transform = "";
+      if (rd) rd.style.bottom = "";
+      return;
+    }
     var d = document.getElementById("dock");
+    if (rd && d) rd.style.bottom = (Math.round(d.getBoundingClientRect().height) + 12) + "px";
     var hud = document.getElementById("hud");
     var colH = Math.round(tools.getBoundingClientRect().height) || 160;
     var dockTop = d ? Math.round(d.getBoundingClientRect().top) : innerHeight;
@@ -669,5 +675,6 @@
     placeTools();
   });
   tools.appendChild(numBtn);
+  placeTools();
 
 })();
