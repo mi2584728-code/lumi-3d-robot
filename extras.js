@@ -512,7 +512,9 @@
       " font-size: 9.5px; font-weight: 500; color: #8aa8c8; line-height: 1.5; }" +
     "@media (max-width: 759px), (max-height: 520px) {" +
       " #lexam { right: 8px; left: 8px; top: auto; bottom: 72px; transform: none; width: auto; max-height: 50vh; }" +
-      " #dock.open ~ #lexam { display: none; } }";
+      " #dock.open ~ #lexam { display: none; }" +
+      /* a demo panel owns the phone screen, so the pills step out of its way */
+      " #tpanel.show ~ #ltools, #spanel.show ~ #ltools { display: none; } }";
   document.head.appendChild(xcss);
 
   var exam = document.createElement("div");
