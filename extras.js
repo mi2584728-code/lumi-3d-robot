@@ -919,3 +919,74 @@
 
   window.lumiPose = { save: grab, apply: apply, encode: encode, decode: decode };
 })();
+
+/* ==========================================================================
+   Lumi - which movements have been run
+   The checklist panel lists every graded movement. This block counts the ones
+   already run, keeps the ticks between visits, and shows the count in the
+   panel header so a demo knows how much is left.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var exam = document.getElementById("lexam");
+  if (!exam) return;
+
+  var KEY = "lumi.checklist.v1";
+  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+
+  var rows = [].slice.call(exam.querySelectorAll(".xrow"));
+  if (!rows.length) return;
+
+  var done = {};
+  try {
+    var raw = JSON.parse(localStorage.getItem(KEY) || "[]");
+    if (Object.prototype.toString.call(raw) === "[object Array]") {
+      raw.forEach(function (i) { if (typeof i === "number") done[i] = 1; });
+    }
+  } catch (e) { done = {}; }
+
+  var css = document.createElement("style");
+  css.textContent = [
+    "#lexam .xcount{float:left;font:600 10px/1 Consolas,monospace;color:#6ee7ff;letter-spacing:.5px}",
+    "#lexam .xrow.done b{color:#5dffa0}",
+    "#lexam .xrow.done i{color:#4e7f66}",
+    "#lexam .xrow.done .xgo{opacity:.55}",
+    "#lexam .xrow.done b::after{content:' ✓';color:#5dffa0;font-weight:700}"
+  ].join("");
+  document.head.appendChild(css);
+
+  var head = exam.querySelector("h2");
+  var count = document.createElement("span");
+  count.className = "xcount";
+  if (head) head.appendChild(count);
+
+  function paint() {
+    var n = 0;
+    rows.forEach(function (row, i) {
+      var on = !!done[i];
+      if (on) n++;
+      row.classList.toggle("done", on);
+    });
+    count.textContent = num(n) + " / " + num(rows.length);
+  }
+
+  function store() {
+    var list = [];
+    rows.forEach(function (row, i) { if (done[i]) list.push(i); });
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* private mode */ }
+  }
+
+  exam.addEventListener("click", function (e) {
+    var go = e.target && e.target.closest ? e.target.closest(".xgo") : null;
+    if (!go || !exam.contains(go)) return;
+    var row = go.closest(".xrow");
+    var i = rows.indexOf(row);
+    if (i < 0) return;
+    if (!done[i]) { done[i] = 1; store(); paint(); }
+  }, true);
+
+  paint();
+  window.lumiChecklist = { done: function () { return Object.keys(done).length; }, reset: function () { done = {}; store(); paint(); } };
+})();
