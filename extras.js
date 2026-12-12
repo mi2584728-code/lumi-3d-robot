@@ -857,14 +857,21 @@
     return b;
   }
 
-  mk("💾 احفظ الوضع", "يحفظ الوضع الحالي ويرجّعه في أي وقت", function () {
+  /* on a phone the column is already tall, so the three pose buttons wait
+     behind one toggle there and stand open on a wide screen */
+  var poseToggle = mk("🎛 الوضع", "يفتح أزرار الوضع", function () {
+    tools.classList.toggle("showpose");
+  });
+  poseToggle.classList.add("posetoggle");
+
+  var saveBtn = mk("💾 احفظ الوضع", "يحفظ الوضع الحالي ويرجّعه في أي وقت", function () {
     try {
       localStorage.setItem(KEY, JSON.stringify(grab()));
       say("الوضع اتحفظ · ارجعه بزر الاسترجاع");
     } catch (e) { say("المتصفح رافض يحفظ · جرّب لينك المشاركة"); }
   });
 
-  mk("↩ استرجع الوضع", "يرجّع آخر وضع محفوظ", function () {
+  var backBtn = mk("↩ استرجع الوضع", "يرجّع آخر وضع محفوظ", function () {
     var raw = null;
     try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
     if (!raw) { say("مفيش وضع محفوظ لسه · اضغط احفظ الوضع الأول"); return; }
@@ -874,7 +881,7 @@
     say("رجع الوضع المحفوظ");
   });
 
-  mk("🔗 لينك الوضع", "ينسخ لينك يفتح نفس الوضع", function () {
+  var linkBtn = mk("🔗 لينك الوضع", "ينسخ لينك يفتح نفس الوضع", function () {
     var url = location.origin + location.pathname + "#p=" + encode(grab());
     function done() { say("اتنسخ لينك الوضع · افتحه يرجّع نفس الوقفة"); }
     function fallback(u) {
@@ -901,8 +908,13 @@
 
   /* nine buttons in one column now reach up into the panel on a wide screen,
      so on anything wider than a phone the column moves to the free right edge */
+  [saveBtn, backBtn, linkBtn].forEach(function (b) { b.classList.add("posebtn"); });
+
   var css = document.createElement("style");
-  css.textContent = "@media (min-width:900px){#ltools{left:auto;right:14px;top:50%;transform:translateY(-50%);align-items:flex-end}}";
+  css.textContent =
+    "@media (min-width:900px){#ltools{left:auto;right:14px;top:50%;transform:translateY(-50%);align-items:flex-end}}" +
+    "@media (max-width:899px){#ltools .posetoggle{display:block}#ltools .posebtn{display:none}" +
+    "#ltools.showpose .posebtn{display:block}}";
   document.head.appendChild(css);
 
   window.lumiPose = { save: grab, apply: apply, encode: encode, decode: decode };
