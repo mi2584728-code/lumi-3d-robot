@@ -581,6 +581,23 @@
   fsBtn.textContent = "⛶ ملء الشاشة";
   fsBtn.title = "ملء الشاشة للعرض في القاعة";
   if (!document.documentElement.requestFullscreen) fsBtn.style.display = "none";
+  /* the tools column sits above the button dock on a wide screen, where the
+     dock's height changes with the window, so it is measured rather than
+     guessed - a fixed offset put the pills on top of the credit block */
+  function placeTools() {
+    var wide = false;
+    try { wide = matchMedia("(min-width: 760px) and (min-height: 521px)").matches; } catch (e) {}
+    if (!wide) { tools.style.bottom = ""; tools.style.top = ""; tools.style.transform = ""; return; }
+    var d = document.getElementById("dock");
+    var h = d ? Math.round(d.getBoundingClientRect().height) : 0;
+    tools.style.top = "auto";
+    tools.style.transform = "none";
+    tools.style.bottom = (h + 18) + "px";
+  }
+  placeTools();
+  addEventListener("resize", placeTools);
+  setTimeout(placeTools, 400);
+
   fsBtn.addEventListener("click", function () {
     if (document.fullscreenElement) {
       if (document.exitFullscreen) document.exitFullscreen();
