@@ -79,6 +79,7 @@ uniform vec3  uLightPos;    // Lumi's antenna orb: a real point light
 uniform vec3  uLightColor;
 uniform vec3  uKeyDir;      // direction towards the moon (directional light)
 uniform vec3  uKeyColor;
+uniform float uDay;         // 0 = night lighting, 1 = daylight
 uniform vec3  uEye;         // camera position
 uniform vec3  uFog;         // colour of the far fog
 uniform float uEmissive;    // > 0 = glowing part, ignores the lights
@@ -103,7 +104,10 @@ void main() {
   if (uNormalView > 0.5) { gl_FragColor = vec4(n * 0.5 + 0.5, uAlpha); return; }
 
   // ---- light 1: soft ambient from the sky, stronger on surfaces facing up
-  vec3 ambient = mix(vec3(0.05, 0.06, 0.11), vec3(0.20, 0.25, 0.41), 0.5 + 0.5 * n.y);
+  vec3 ambient = mix(
+    mix(vec3(0.05, 0.06, 0.11), vec3(0.20, 0.25, 0.41), 0.5 + 0.5 * n.y),
+    mix(vec3(0.34, 0.38, 0.46), vec3(0.62, 0.66, 0.74), 0.5 + 0.5 * n.y),
+    uDay);
 
   // ---- light 2: the moon (directional, cheap and constant everywhere)
   float kd = max(dot(n, uKeyDir), 0.0);
@@ -162,6 +166,7 @@ uniform vec3  uEye;
 uniform float uTanHalf;    // tan(fov / 2)
 uniform float uAspect;
 uniform float uTime;
+uniform float uDay;        // 0 = the night arena, 1 = daylight
 
 float hash21(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -188,34 +193,35 @@ void main() {
   float h = dir.y;
 
   // ---- vertical gradient: zenith -> mid sky -> horizon
-  vec3 zenith = vec3(0.012, 0.020, 0.062);
-  vec3 mid    = vec3(0.045, 0.085, 0.205);
-  vec3 hor    = vec3(0.150, 0.150, 0.330);
+  vec3 zenith = mix(vec3(0.012, 0.020, 0.062), vec3(0.130, 0.320, 0.680), uDay);
+  vec3 mid    = mix(vec3(0.045, 0.085, 0.205), vec3(0.380, 0.580, 0.880), uDay);
+  vec3 hor    = mix(vec3(0.150, 0.150, 0.330), vec3(0.780, 0.850, 0.950), uDay);
   vec3 col = mix(hor, mid, smoothstep(0.0, 0.30, h));
   col = mix(col, zenith, smoothstep(0.18, 0.85, h));
-  col = mix(vec3(0.020, 0.020, 0.050), col, smoothstep(-0.25, 0.02, h));
+  col = mix(mix(vec3(0.020, 0.020, 0.050), vec3(0.550, 0.600, 0.660), uDay),
+            col, smoothstep(-0.25, 0.02, h));
 
   // ---- nebula clouds (fractal noise projected on the dome)
   vec2 sp = dir.xz / (abs(dir.y) + 0.30);
   float n1 = fbm(sp * 1.5 + vec2(uTime * 0.004, 0.0));
   float n2 = fbm(sp * 3.3 + 7.7);
   float neb = smoothstep(0.40, 0.86, n1 * 0.72 + n2 * 0.38);
-  col += vec3(0.11, 0.15, 0.48) * neb * smoothstep(-0.02, 0.45, h) * 1.5;
-  col += vec3(0.32, 0.09, 0.34) * smoothstep(0.52, 0.95, n2) * smoothstep(0.05, 0.60, h) * 0.55;
+  col += vec3(0.11, 0.15, 0.48) * neb * smoothstep(-0.02, 0.45, h) * 1.5 * (1.0 - uDay * 0.92);
+  col += vec3(0.32, 0.09, 0.34) * smoothstep(0.52, 0.95, n2) * smoothstep(0.05, 0.60, h) * 0.55 * (1.0 - uDay * 0.92);
 
   // ---- stars: one random star per cell of a 3D grid over the direction
   vec3 cell = floor(dir * 230.0);
   float r = fract(sin(dot(cell, vec3(12.9898, 78.233, 45.164))) * 43758.5453);
   float star = step(0.9962, r) * smoothstep(0.02, 0.25, h);
   star *= 0.55 + 0.45 * sin(uTime * 2.0 + r * 40.0);       // twinkle
-  col += vec3(0.85, 0.92, 1.0) * star * 1.9;
+  col += vec3(0.85, 0.92, 1.0) * star * 1.9 * (1.0 - uDay);
 
   // ---- the moon: a disc, plus a wide halo
   vec3 moonDir = normalize(vec3(-0.50, 0.30, -0.81));
   float md = dot(dir, moonDir);
-  col += vec3(1.0, 0.97, 0.88) * smoothstep(0.9986, 0.9992, md) * 2.2;
-  col += vec3(0.42, 0.55, 0.95) * pow(max(md, 0.0), 70.0) * 0.55;
-  col += vec3(0.20, 0.30, 0.62) * pow(max(md, 0.0), 10.0) * 0.20;
+  col += vec3(1.0, 0.97, 0.88) * smoothstep(0.9986, 0.9992, md) * 2.2 * (1.0 - uDay * 0.9);
+  col += vec3(0.42, 0.55, 0.95) * pow(max(md, 0.0), 70.0) * 0.55 * (1.0 - uDay * 0.9);
+  col += vec3(0.20, 0.30, 0.62) * pow(max(md, 0.0), 10.0) * 0.20 * (1.0 - uDay * 0.9);
 
   // ---- a distant mountain ridge, so the horizon is not an empty line
   float ang = atan(dir.z, dir.x);
@@ -223,7 +229,7 @@ void main() {
                       + 0.013 * sin(ang * 7.0 + 4.0)
                       + 0.007 * sin(ang * 15.0 + 2.0);
   float mtn = smoothstep(ridge + 0.004, ridge - 0.004, h);
-  col = mix(col, vec3(0.030, 0.042, 0.090), mtn * 0.92);
+  col = mix(col, mix(vec3(0.030, 0.042, 0.090), vec3(0.420, 0.470, 0.520), uDay), mtn * 0.92);
   col += vec3(0.10, 0.14, 0.30) * smoothstep(0.006, 0.0, abs(h - ridge)) * 0.45;
 
   gl_FragColor = vec4(col, 1.0);
@@ -381,10 +387,10 @@ const progObj = makeProgram(VS_OBJ, FS_OBJ,
   ["aPos", "aNormal", "aUV"],
   ["uModel", "uViewProj", "uNormalM", "uUVScale", "uTex", "uUseTex", "uColor",
    "uLightPos", "uLightColor", "uKeyDir", "uKeyColor", "uEye", "uFog",
-   "uEmissive", "uShininess", "uSpec", "uRim", "uAlpha", "uWire", "uNormalView"]);
+   "uEmissive", "uShininess", "uSpec", "uRim", "uAlpha", "uWire", "uNormalView", "uDay"]);
 
 const progSky = makeProgram(VS_SKY, FS_SKY, ["aPos"],
-  ["uRight", "uUp", "uFwd", "uEye", "uTanHalf", "uAspect", "uTime"]);
+  ["uRight", "uUp", "uFwd", "uEye", "uTanHalf", "uAspect", "uTime", "uDay"]);
 
 const progPart = makeProgram(VS_PART, FS_PART,
   ["aPos", "aCol", "aSize"], ["uVP", "uScale", "uAlpha"]);
@@ -916,6 +922,8 @@ let lightPos = [0, 3, 0];
 let headPos = [0, 3, 0], headFwd = [0, 0, 1];
 let glow = lightColors[0].rgb;
 let clock = 0;
+let dayMix = 0;          // eased towards dayTarget, 0 = night, 1 = day
+let dayTarget = 0;
 let viewProj = M.identity();
 let eye = [0, 5, 10];
 const MOON_DIR = (function () { const v = [-0.50, 0.30, -0.81], l = Math.hypot(v[0], v[1], v[2]); return [v[0]/l, v[1]/l, v[2]/l]; })();
@@ -2204,6 +2212,7 @@ function render() {
   gl.disable(gl.BLEND);
   gl.enable(gl.DEPTH_TEST);
   gl.depthMask(true);
+  dayMix += (dayTarget - dayMix) * 0.08;   // the sky slides between palettes
   gl.clearColor(0.02, 0.03, 0.07, 1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
@@ -2219,6 +2228,7 @@ function render() {
   gl.uniform1f(progSky.u.uTanHalf, Math.tan(camFov / 2));
   gl.uniform1f(progSky.u.uAspect, sW / sH);
   gl.uniform1f(progSky.u.uTime, clock);
+  gl.uniform1f(progSky.u.uDay, dayMix);
   if (params.sky !== "0") drawFullscreen(progSky);
   gl.enable(gl.DEPTH_TEST);
   gl.depthMask(true);
@@ -2230,9 +2240,10 @@ function render() {
   gl.uniform3fv(progObj.u.uEye, eye);
   gl.uniform3fv(progObj.u.uLightPos, lightPos);
   gl.uniform3fv(progObj.u.uLightColor, glow);
+  gl.uniform1f(progObj.u.uDay, dayMix);
   gl.uniform3fv(progObj.u.uKeyDir, MOON_DIR);
-  gl.uniform3fv(progObj.u.uKeyColor, [0.42, 0.48, 0.74]);
-  gl.uniform3fv(progObj.u.uFog, [0.07, 0.09, 0.20]);
+  gl.uniform3fv(progObj.u.uKeyColor, [0.42 + 0.63 * dayMix, 0.48 + 0.52 * dayMix, 0.74 + 0.18 * dayMix]);
+  gl.uniform3fv(progObj.u.uFog, [0.07 + 0.55 * dayMix, 0.09 + 0.63 * dayMix, 0.20 + 0.66 * dayMix]);
 
   if (!isHidden("world")) drawWorld(clock);
 
@@ -2677,5 +2688,9 @@ function start() {
 // a small guard: a toast would show up in a screenshot
 const realToast = toast;
 toast = function (msg) { if (!shotMode) realToast(msg); };
+
+// extras.js switches the sky between night and daylight through these
+window.lumiSetDay = function (on) { dayTarget = on ? 1 : 0; };
+window.lumiIsDay = function () { return dayTarget > 0.5; };
 
 start();
