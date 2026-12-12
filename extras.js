@@ -397,7 +397,16 @@
     }, (tT + sT + 14) * 1000));
   }
 
-  tourBtn.addEventListener("click", tourStart);
+  tourBtn.addEventListener("click", function () {
+    if (tour.on) {
+      /* stopping by hand puts the scene back in free play, so the button never
+         leaves a visitor stuck inside a demo */
+      if (typeof setMode === "function") setMode("play");
+      tourStop("الجولة وقفت · رجعنا للعب");
+      return;
+    }
+    tourStart();
+  });
 
   var tourGroup = document.createElement("div");
   tourGroup.className = "dgroup tourgroup";
