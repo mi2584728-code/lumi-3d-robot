@@ -200,6 +200,9 @@
       b.textContent = it[0];
       if (it[2]) b.title = it[2];
       b.addEventListener("click", function () {
+        /* the opening camera sequence holds the camera until something ends it,
+           and a click on a dock button counts as that input */
+        if (typeof endIntro === "function") endIntro();
         if (typeof touchInput === "function") touchInput();
         blip(520);
         it[1]();
