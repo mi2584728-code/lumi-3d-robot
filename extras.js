@@ -698,13 +698,13 @@
      rectangle. It is removed here, once. */
   var boot = document.getElementById("boot");
   if (boot) {
-    var gone = false;
-    (function drop() {
-      if (gone) return;
-      gone = true;
+    var dropped = false;
+    var drop = function () {
+      if (dropped) return;
+      dropped = true;
       boot.classList.add("out");
       setTimeout(function () { if (boot.parentNode) boot.parentNode.removeChild(boot); }, 400);
-    });
+    };
     requestAnimationFrame(function () { requestAnimationFrame(drop); });
     setTimeout(drop, 4000);              // never leave it up, whatever happens
   }
