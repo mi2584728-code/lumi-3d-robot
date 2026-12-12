@@ -732,7 +732,7 @@
   var EN = {
     "الرأس": "Head", "الذراعين": "Arms", "الكوعين": "Elbows", "الرجلين": "Legs",
     "الركب": "Knees", "الروبوت": "Robot", "الحجم": "Size", "أوضاع": "Modes",
-    "حركات": "Actions", "أوضاع الكاميرا": "Camera", "أعضاء الجسم": "Poses",
+    "حركات": "Actions", "الكاميرا": "Camera", "أوضاع الجسم": "Poses",
     "عرض تلقائي": "Auto tour", "لون الروبوت": "Colour"
   };
   Array.prototype.forEach.call(document.querySelectorAll("#dock .dlabel"), function (l) {
