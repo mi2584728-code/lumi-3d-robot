@@ -178,6 +178,116 @@
   /* a small hook so the state can be checked without listening */
   window.lumiSoundOn = function () { return soundOn; };
 
+  /* --------------------------- scene groups ----------------------------
+     Three extra rows in the button dock, so every key the page knows is also
+     a button a thumb can press: the actions that only had a shortcut, four
+     camera angles, and three standing poses.
+     --------------------------------------------------------------------- */
+  var dockEl = document.getElementById("dock");
+
+  function group(label, items) {
+    var g = document.createElement("div");
+    g.className = "dgroup";
+    var l = document.createElement("div");
+    l.className = "dlabel";
+    l.textContent = label;
+    var row = document.createElement("div");
+    row.className = "drow";
+    items.forEach(function (it) {
+      var b = document.createElement("button");
+      b.className = "btn";
+      b.type = "button";
+      b.textContent = it[0];
+      if (it[2]) b.title = it[2];
+      b.addEventListener("click", function () {
+        if (typeof touchInput === "function") touchInput();
+        blip(520);
+        it[1]();
+      });
+      row.appendChild(b);
+    });
+    g.appendChild(l);
+    g.appendChild(row);
+    return g;
+  }
+
+  function press(code) {
+    window.dispatchEvent(new KeyboardEvent("keydown", { code: code, bubbles: true }));
+    window.dispatchEvent(new KeyboardEvent("keyup", { code: code, bubbles: true }));
+  }
+
+  /* ---- the camera: four angles, eased so they glide instead of cutting ---- */
+  function easeCamera(to) {
+    if (typeof L === "undefined") return;
+    var from = { yaw: L.camYaw, pitch: L.camPitch, dist: L.camDist };
+    var d = to.yaw - from.yaw;
+    while (d > Math.PI) d -= Math.PI * 2;      // always turn the short way
+    while (d < -Math.PI) d += Math.PI * 2;
+    var t0 = performance.now();
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / 420);
+      var e = k * k * (3 - 2 * k);
+      L.camYaw = from.yaw + d * e;
+      L.camPitch = from.pitch + (to.pitch - from.pitch) * e;
+      L.camDist = from.dist + (to.dist - from.dist) * e;
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  var camFront = function () { easeCamera({ yaw: 0, pitch: 0.16, dist: 7.4 }); };
+  var camSide  = function () { easeCamera({ yaw: Math.PI / 2, pitch: 0.16, dist: 7.4 }); };
+  var camTop   = function () { easeCamera({ yaw: 0.55, pitch: 1.08, dist: 9.2 }); };
+  var camHero  = function () { easeCamera({ yaw: 0.55, pitch: 0.34, dist: 7.2 }); };
+
+  /* ---- the body: three poses, eased the same way ---- */
+  function easePose(to) {
+    if (typeof J === "undefined") return;
+    var names = Object.keys(to);
+    var from = {};
+    names.forEach(function (k) { from[k] = J[k]; });
+    var t0 = performance.now();
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / 380);
+      var e = k * k * (3 - 2 * k);
+      names.forEach(function (n) { J[n] = from[n] + (to[n] - from[n]) * e; });
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  var poseWave = function () {
+    easePose({ armR: 1.95, elbowR: 0.95, armL: 0, elbowL: 0.35, headYaw: 0.35 });
+  };
+  var poseStretch = function () {
+    easePose({ armR: 1.85, armL: 1.85, elbowR: 0, elbowL: 0, legR: 0, legL: 0, kneeR: 0, kneeL: 0, headYaw: 0 });
+  };
+  var poseReady = function () {
+    easePose({ armR: 0.55, armL: 0.55, elbowR: 1.15, elbowL: 1.15, legR: 0.35, legL: -0.35, kneeR: 0.55, kneeL: 0.55, headYaw: 0 });
+  };
+
+  if (dockEl) {
+    dockEl.appendChild(group("حركات", [
+      ["رقص", function () { press("Space"); }, "نفس مفتاح Space"],
+      ["نطة", function () { press("KeyJ"); }, "نفس مفتاح J"],
+      ["صورة", function () { press("KeyP"); }, "تحفظ صورة PNG للكانفس"],
+      ["لون الضوء", function () { press("KeyC"); }, "نفس مفتاح C"]
+    ]));
+    var camGroup = group("الكاميرا", [
+      ["أمامي", camFront], ["جانبي", camSide], ["علوي", camTop], ["بطل", camHero]
+    ]);
+    camGroup.className = "dgroup camgroup";
+    dockEl.appendChild(camGroup);
+    dockEl.appendChild(group("أوضاع الجسم", [
+      ["تلويح", poseWave], ["تمدد", poseStretch], ["استعداد", poseReady]
+    ]));
+  }
+
+  /* on a phone the camera row sits right under the robot row, where a thumb
+     reaches it, instead of at the bottom of a long sheet */
+  var camCss = document.createElement("style");
+  camCss.textContent = "@media (max-width: 759px), (max-height: 520px) {" +
+    "#dock .dgroup.camgroup { order: -1; } }";
+  document.head.appendChild(camCss);
+
   /* ---------------------------- day / night ---------------------------- */
   var day = false;
   dayBtn.addEventListener("click", function () {
