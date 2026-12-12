@@ -294,6 +294,135 @@
     "#dock .dgroup.camgroup { order: -1; } }";
   document.head.appendChild(camCss);
 
+  /* --------------------------- colour picker ---------------------------
+     C_BODY, C_ACC and C_DARK are the three colours the robot is drawn with,
+     and the renderer reads them every frame, so changing them in place
+     recolours the panels immediately with no rebuild.
+     --------------------------------------------------------------------- */
+  var PALETTES = [
+    ["أبيض",   [0.96, 0.97, 1.00], [1.00, 0.55, 0.28]],
+    ["أزرق",   [0.55, 0.72, 1.00], [1.00, 0.85, 0.30]],
+    ["تركواز", [0.42, 0.95, 0.90], [0.85, 0.35, 0.95]],
+    ["برتقالي", [1.00, 0.68, 0.35], [0.35, 0.85, 1.00]],
+    ["بنفسجي", [0.72, 0.58, 1.00], [0.45, 1.00, 0.75]]
+  ];
+
+  var swatches = [];
+  function applyPalette(i) {
+    if (typeof C_BODY === "undefined") return;
+    var p = PALETTES[i];
+    for (var k = 0; k < 3; k++) {
+      C_BODY[k] = p[1][k];
+      C_ACC[k] = p[2][k];
+    }
+    swatches.forEach(function (b, j) { b.classList.toggle("on", j === i); });
+  }
+
+  var colourRow = document.createElement("div");
+  colourRow.className = "drow";
+  PALETTES.forEach(function (p, i) {
+    var b = document.createElement("button");
+    b.className = "swatch";
+    b.type = "button";
+    b.title = p[0];
+    b.setAttribute("aria-label", "لون " + p[0]);
+    b.style.background = "rgb(" + p[1].map(function (v) { return Math.round(v * 255); }).join(",") + ")";
+    b.addEventListener("click", function () {
+      if (typeof endIntro === "function") endIntro();
+      applyPalette(i);
+      blip(560 + i * 40);
+    });
+    swatches.push(b);
+    colourRow.appendChild(b);
+  });
+  swatches[0].classList.add("on");
+
+  var colourGroup = document.createElement("div");
+  colourGroup.className = "dgroup colgroup";
+  var colourLabel = document.createElement("div");
+  colourLabel.className = "dlabel";
+  colourLabel.textContent = "لون الروبوت";
+  colourGroup.appendChild(colourLabel);
+  colourGroup.appendChild(colourRow);
+
+  var swatchCss = document.createElement("style");
+  swatchCss.textContent = ".swatch{width:38px;height:38px;border-radius:50%;padding:0;cursor:pointer;" +
+    "border:2px solid rgba(96,214,255,.45);box-shadow:0 2px 0 rgba(0,0,0,.45);}" +
+    ".swatch.on{border-color:#8ef3ff;box-shadow:0 0 12px rgba(90,230,255,.65);}";
+  document.head.appendChild(swatchCss);
+
+  /* ------------------------------- the tour -----------------------------
+     One button for somebody who will not press keys: it plays the three
+     demos in order and hands the scene back at the end.
+     --------------------------------------------------------------------- */
+  function say(msg) { if (typeof toast === "function") toast(msg); }
+
+  var tour = { on: false, timers: [] };
+  var tourBtn = document.createElement("button");
+  tourBtn.className = "btn";
+  tourBtn.type = "button";
+  tourBtn.textContent = "جولة كاملة ▶";
+
+  function tourStop(msg) {
+    tour.on = false;
+    tour.timers.forEach(clearTimeout);
+    tour.timers = [];
+    tourBtn.textContent = "جولة كاملة ▶";
+    tourBtn.classList.remove("on");
+    if (msg) say(msg);
+  }
+
+  function tourStart() {
+    if (typeof setMode !== "function") return;
+    if (tour.on) { tourStop("الجولة وقفت"); return; }
+    var tT = 0, sT = 0;
+    if (typeof TSTAGES !== "undefined") TSTAGES.forEach(function (x) { tT += x.dur; });
+    if (typeof SQ_STAGES !== "undefined") SQ_STAGES.forEach(function (x) { sT += x.dur; });
+    tour.on = true;
+    tourBtn.textContent = "إيقاف الجولة";
+    tourBtn.classList.add("on");
+    setMode("trans");
+    say("1 / 3 · التحويلات");
+    tour.timers.push(setTimeout(function () {
+      setMode("square");
+      say("2 / 3 · المربع من مثلثين");
+    }, tT * 1000));
+    tour.timers.push(setTimeout(function () {
+      setMode("cinema");
+      say("3 / 3 · عرض سينمائي");
+    }, (tT + sT) * 1000));
+    tour.timers.push(setTimeout(function () {
+      setMode("play");
+      tourStop("خلصت الجولة · تحت أمرك");
+    }, (tT + sT + 14) * 1000));
+  }
+
+  tourBtn.addEventListener("click", tourStart);
+
+  var tourGroup = document.createElement("div");
+  tourGroup.className = "dgroup tourgroup";
+  var tourLabel = document.createElement("div");
+  tourLabel.className = "dlabel";
+  tourLabel.textContent = "عرض تلقائي";
+  var tourRow = document.createElement("div");
+  tourRow.className = "drow";
+  tourRow.appendChild(tourBtn);
+  tourGroup.appendChild(tourLabel);
+  tourGroup.appendChild(tourRow);
+
+  if (dockEl) {
+    dockEl.appendChild(tourGroup);
+    dockEl.appendChild(colourGroup);
+    /* any other control pressed during the tour takes over from it */
+    dockEl.addEventListener("pointerdown", function (e) {
+      if (tour.on && e.target !== tourBtn && !tourBtn.contains(e.target)) tourStop();
+    }, true);
+    var tourCss = document.createElement("style");
+    tourCss.textContent = "@media (max-width: 759px), (max-height: 520px) {" +
+      "#dock .dgroup.tourgroup, #dock .dgroup.colgroup { order: -1; } }";
+    document.head.appendChild(tourCss);
+  }
+
   /* ---------------------------- day / night ---------------------------- */
   var day = false;
   dayBtn.addEventListener("click", function () {
