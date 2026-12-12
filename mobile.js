@@ -141,6 +141,13 @@
   /* the canvas handles the finger itself, so the page must not pan or zoom */
   #glcanvas { touch-action: none; }
 }
+
+/* The robot row comes first in the sheet: Walk, Stop and Reset are the buttons
+   people reach for, and they should not need a scroll to find them. */
+@media (max-width: 759px), (max-height: 520px) {
+  #dock .dgroup:nth-child(6) { order: -1; }
+}
+
 `;
 
   var style = document.createElement("style");
