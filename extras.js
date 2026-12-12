@@ -551,6 +551,9 @@
       if (typeof touchInput === "function") touchInput();
       blip(560);
       row[2]();
+      /* on a phone the panel covers the robot, so it steps aside once the
+         movement is running; a wide screen keeps it open for the next row */
+      if (innerWidth < 760) setExam(false);
     });
     r.appendChild(b);
     r.appendChild(go);
