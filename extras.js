@@ -514,7 +514,8 @@
       " #lexam { right: 8px; left: 8px; top: auto; bottom: 72px; transform: none; width: auto; max-height: 50vh; }" +
       " #dock.open ~ #lexam { display: none; }" +
       /* a demo panel owns the phone screen, so the pills step out of its way */
-      " #tpanel.show ~ #ltools, #spanel.show ~ #ltools { display: none; } }";
+      " #tpanel.show ~ #ltools, #spanel.show ~ #ltools," +
+      " #tpanel.show ~ #lpad, #spanel.show ~ #lpad { display: none; } }";
   document.head.appendChild(xcss);
 
   var exam = document.createElement("div");
