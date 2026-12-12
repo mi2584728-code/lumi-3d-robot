@@ -619,4 +619,55 @@
   });
   tools.insertBefore(fsBtn, tools.firstChild);
 
+
+  /* -------------------------- numbers on screen -------------------------
+     The camera in numbers and the live frame rate. Both are on the project
+     list: an examiner can watch the camera change as the numbers change, and
+     a slow machine shows its own frame rate instead of a claim.
+     -------------------------------------------------------------------- */
+  var read = document.createElement("div");
+  read.id = "lread";
+  document.body.appendChild(read);
+
+  var rcss = document.createElement("style");
+  rcss.textContent =
+    "#lread { position: fixed; right: 12px; bottom: 12px; z-index: 8; padding: 6px 9px;" +
+      " border-radius: 10px; pointer-events: none; white-space: pre; display: none;" +
+      " font: 600 10.5px/1.55 Consolas, 'Courier New', monospace; color: #9fd8ff;" +
+      " background: rgba(10, 20, 40, .72); border: 1px solid rgba(96, 214, 255, .22); }" +
+    "#lread.show { display: block; }" +
+    "@media (max-width: 759px) { #lread { right: 8px; bottom: 66px; font-size: 9.5px; } }";
+  document.head.appendChild(rcss);
+
+  var numbersOn = false, frames = 0, fps = 0, lastFps = performance.now(), lastText = 0;
+
+  (function tick(now) {
+    frames++;
+    if (now - lastFps >= 500) {
+      fps = Math.round(frames * 1000 / (now - lastFps));
+      frames = 0;
+      lastFps = now;
+    }
+    if (numbersOn && now - lastText > 200 && typeof L !== "undefined") {
+      lastText = now;
+      read.textContent = "camera  yaw " + L.camYaw.toFixed(2) +
+        "  pitch " + L.camPitch.toFixed(2) +
+        "  dist " + L.camDist.toFixed(1) + "\n" + fps + " fps";
+    }
+    requestAnimationFrame(tick);
+  })(performance.now());
+
+  var numBtn = document.createElement("button");
+  numBtn.className = "lbtn";
+  numBtn.type = "button";
+  numBtn.textContent = "أرقام";
+  numBtn.title = "إظهار إحداثيات الكاميرا وعدد الإطارات";
+  numBtn.addEventListener("click", function () {
+    numbersOn = !numbersOn;
+    read.classList.toggle("show", numbersOn);
+    numBtn.classList.toggle("on", numbersOn);
+    placeTools();
+  });
+  tools.appendChild(numBtn);
+
 })();
