@@ -45,6 +45,9 @@
   /* a keyboard is there, so the pad would only be in the way */
   #lpad { display: none; }
 }
+/* with the control sheet open the sheet owns the screen: the floating pad and
+   the day / sound pills would sit on top of its buttons */
+#dock.open ~ #lpad, #dock.open ~ #ltools { display: none; }
 `;
 
   var style = document.createElement("style");
