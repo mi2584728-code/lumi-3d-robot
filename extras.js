@@ -723,4 +723,75 @@
   tools.appendChild(numBtn);
   placeTools();
 
+
+  /* --------------------- English on the dock labels ---------------------
+     Every button in the dock is labelled in Arabic, which is right for the
+     owner but leaves an English-speaking examiner guessing. The English word
+     goes underneath in small type; the Arabic stays the main label.
+     -------------------------------------------------------------------- */
+  var EN = {
+    "الرأس": "Head", "الذراعين": "Arms", "الكوعين": "Elbows", "الرجلين": "Legs",
+    "الركب": "Knees", "الروبوت": "Robot", "الحجم": "Size", "أوضاع": "Modes",
+    "حركات": "Actions", "أوضاع الكاميرا": "Camera", "أعضاء الجسم": "Poses",
+    "عرض تلقائي": "Auto tour", "لون الروبوت": "Colour"
+  };
+  Array.prototype.forEach.call(document.querySelectorAll("#dock .dlabel"), function (l) {
+    /* the size label carries a live number in a <b>, so only the text nodes
+       are used to find the English word */
+    var key = Array.prototype.filter.call(l.childNodes, function (n) {
+      return n.nodeType === 3;
+    }).map(function (n) { return n.textContent; }).join("").trim();
+    var en = EN[key];
+    if (!en || l.querySelector("i")) return;
+    var i = document.createElement("i");
+    i.className = "den";
+    i.textContent = en;
+    l.appendChild(i);
+  });
+  var encss = document.createElement("style");
+  encss.textContent = "#dock .dlabel .den { display: block; font-size: 8.5px; font-weight: 500;" +
+    " letter-spacing: .6px; opacity: .62; margin-top: 1px; text-transform: uppercase; }";
+  document.head.appendChild(encss);
+
+  /* ------------------------ a sheet to print ---------------------------
+     Printing the page prints the whole scene, which is no use beside a
+     laptop. This is the page with only the command list on it.
+     -------------------------------------------------------------------- */
+  var sheet = document.createElement("div");
+  sheet.id = "lsheet";
+  sheet.innerHTML =
+    "<h1>LUMI - command sheet</h1>" +
+    "<p class='sub'>Computer Graphics project · raw WebGL · mi2584728-code.github.io/lumi-3d-robot</p>" +
+    "<table>" +
+    "<tr><td>W A S D</td><td>walk Lumi around</td></tr>" +
+    "<tr><td>Mouse drag / wheel</td><td>orbit / zoom the camera</td></tr>" +
+    "<tr><td>Q E</td><td>turn the camera</td></tr>" +
+    "<tr><td>Space</td><td>dance</td></tr>" +
+    "<tr><td>J</td><td>jump</td></tr>" +
+    "<tr><td>C</td><td>change the light colour</td></tr>" +
+    "<tr><td>P</td><td>save a PNG of the scene</td></tr>" +
+    "<tr><td>T</td><td>transformation demo (translation, rotation, scaling)</td></tr>" +
+    "<tr><td>M</td><td>square demo: two triangles</td></tr>" +
+    "<tr><td>V</td><td>cinematic demo</td></tr>" +
+    "<tr><td>H</td><td>hide the control panel</td></tr>" +
+    "</table>" +
+    "<p class='sub'>On screen: the \"المتطلبات\" panel runs each graded movement with one button; " +
+    "\"وضع المناقشة\" hides the extras for the defence.</p>";
+  document.body.appendChild(sheet);
+
+  var pcss = document.createElement("style");
+  pcss.textContent =
+    "#lsheet { display: none; }" +
+    "@media print {" +
+      " body > * { display: none !important; }" +
+      " #lsheet { display: block !important; color: #111; background: #fff;" +
+        " font: 12pt/1.5 Georgia, 'Times New Roman', serif; padding: 18mm 16mm; }" +
+      " #lsheet h1 { font-size: 20pt; margin: 0 0 4px; letter-spacing: 1px; }" +
+      " #lsheet .sub { color: #555; font-size: 9pt; margin: 0 0 10mm; }" +
+      " #lsheet table { border-collapse: collapse; width: 100%; }" +
+      " #lsheet td { padding: 3mm 0; border-bottom: 1px solid #ddd; vertical-align: top; }" +
+      " #lsheet td:first-child { width: 34%; font-weight: 700; }" +
+    "}";
+  document.head.appendChild(pcss);
+
 })();
