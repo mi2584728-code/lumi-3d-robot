@@ -795,3 +795,109 @@
   document.head.appendChild(pcss);
 
 })();
+
+/* ==========================================================================
+   Lumi - a pose the visitor can keep
+   Three buttons in the left column: keep the pose he is standing in, bring it
+   back later, or copy a link that carries the pose with it. Only the joint
+   numbers are stored, so the scene itself is untouched.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  if (typeof J === "undefined" || !J) return;
+  var tools = document.getElementById("ltools");
+  if (!tools) return;
+
+  var KEY = "lumi.pose.v1";
+  var FIELDS = ["headYaw", "armR", "armL", "elbowR", "elbowL", "legR", "legL", "kneeR", "kneeL"];
+
+  function say(m) { if (typeof toast === "function") toast(m); }
+
+  function grab() {
+    var o = {};
+    FIELDS.forEach(function (k) { o[k] = Math.round((J[k] || 0) * 1000) / 1000; });
+    return o;
+  }
+
+  function apply(o) {
+    if (!o) return false;
+    var any = false;
+    FIELDS.forEach(function (k) {
+      var v = Number(o[k]);
+      if (isFinite(v)) { J[k] = v; any = true; }
+    });
+    if (typeof J.walking === "boolean") J.walking = false;
+    return any;
+  }
+
+  function encode(o) { return FIELDS.map(function (k) { return o[k]; }).join(","); }
+
+  function decode(s) {
+    var p = String(s || "").split(",");
+    if (p.length !== FIELDS.length) return null;
+    var o = {};
+    for (var i = 0; i < FIELDS.length; i++) {
+      var v = Number(p[i]);
+      if (!isFinite(v)) return null;
+      o[FIELDS[i]] = v;
+    }
+    return o;
+  }
+
+  /* ------------------------------ the buttons ----------------------------- */
+  function mk(label, title, fn) {
+    var b = document.createElement("button");
+    b.className = "lbtn";
+    b.type = "button";
+    b.textContent = label;
+    b.title = title;
+    b.addEventListener("click", fn);
+    tools.appendChild(b);
+    return b;
+  }
+
+  mk("💾 احفظ الوضع", "يحفظ الوضع الحالي ويرجّعه في أي وقت", function () {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(grab()));
+      say("الوضع اتحفظ · ارجعه بزر الاسترجاع");
+    } catch (e) { say("المتصفح رافض يحفظ · جرّب لينك المشاركة"); }
+  });
+
+  mk("↩ استرجع الوضع", "يرجّع آخر وضع محفوظ", function () {
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
+    if (!raw) { say("مفيش وضع محفوظ لسه · اضغط احفظ الوضع الأول"); return; }
+    var o = null;
+    try { o = JSON.parse(raw); } catch (e) { o = null; }
+    if (!apply(o)) { say("الوضع المحفوظ تالف · احفظه من جديد"); return; }
+    say("رجع الوضع المحفوظ");
+  });
+
+  mk("🔗 لينك الوضع", "ينسخ لينك يفتح نفس الوضع", function () {
+    var url = location.origin + location.pathname + "#p=" + encode(grab());
+    function done() { say("اتنسخ لينك الوضع · افتحه يرجّع نفس الوقفة"); }
+    function fallback(u) {
+      var ta = document.createElement("textarea");
+      ta.value = u; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { say(u); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { fallback(url); });
+    } else fallback(url);
+  });
+
+  /* a link that carries a pose is applied once the scene is up, so it lands on
+     top of the intro rather than under it */
+  var m = /(?:^|[#&])p=([-\d.,]+)/.exec(location.hash || "");
+  if (m) {
+    var o = decode(m[1]);
+    if (o) setTimeout(function () {
+      if (apply(o)) say("الوضع اللي في اللينك اتطبّق");
+    }, 900);
+  }
+
+  window.lumiPose = { save: grab, apply: apply, encode: encode, decode: decode };
+})();
