@@ -105,6 +105,14 @@
   soundBtn.textContent = "♪ صوت";
   soundBtn.title = "تشغيل أو كتم الصوت";
 
+  var examBtn = document.createElement("button");
+  examBtn.className = "lbtn";
+  examBtn.type = "button";
+  examBtn.textContent = "✓ المتطلبات";
+  examBtn.title = "قائمة كل حركة مطلوبة وزر لتشغيلها";
+  examBtn.addEventListener("click", function () { setExam(!exam.classList.contains("show")); });
+
+  tools.appendChild(examBtn);
   tools.appendChild(dayBtn);
   tools.appendChild(soundBtn);
   document.body.appendChild(tools);
@@ -442,4 +450,144 @@
     dayBtn.classList.toggle("on", day);
     blip(day ? 620 : 420);
   });
+
+  /* ------------------------- project checklist --------------------------
+     One panel that lists every movement the project is graded on and runs it
+     with a button, so an examiner sees the whole thing without reading a key
+     list first. Each row presses the same control the dock already wires up,
+     so the panel cannot drift from what the page really does.
+     -------------------------------------------------------------------- */
+  function hit(sel) {
+    var el = document.querySelector(sel);
+    if (el) el.click();
+    return el;
+  }
+
+  var checklist = [
+    ["إزاحة", "Translation", function () { press("KeyW"); }],
+    ["دوران", "Rotation", function () { hit('[data-act="turnR"]'); }],
+    ["تحجيم", "Scaling", function () {
+      var sel = document.getElementById("sizesel");
+      if (sel) {
+        sel.value = "all";
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      hit('[data-act="sizeUp"]');
+      hit('[data-act="sizeUp"]');
+    }],
+    ["تحويل مركّب", "Composite", function () { setMode("trans"); }],
+    ["مشي", "Walk cycle", function () { hit('[data-cmd="walk"]'); }],
+    ["رقص", "Dance", function () { press("Space"); }],
+    ["نطة", "Jump", function () { press("KeyJ"); }],
+    ["مربع من مثلثين", "Square", function () { setMode("square"); }],
+    ["عرض سينمائي", "Cinematic", function () { setMode("cinema"); }],
+    ["شكل / نورمال / إضاءة", "Shading", function () { hit('[data-cmd="view"]'); }],
+    ["إعادة ضبط", "Reset", function () {
+      hit('[data-cmd="reset"]');
+      setMode("play");
+    }]
+  ];
+
+  var xcss = document.createElement("style");
+  xcss.textContent =
+    "#lexam { position: fixed; right: 12px; top: 50%; transform: translateY(-50%); z-index: 12;" +
+      " width: 292px; max-height: 78vh; overflow-y: auto; padding: 11px 12px 9px; border-radius: 14px;" +
+      " display: none; color: #d6ecff; background: linear-gradient(180deg, rgba(16, 30, 58, .97), rgba(10, 20, 40, .97));" +
+      " border: 1px solid rgba(96, 214, 255, .34); box-shadow: 0 12px 34px rgba(0, 0, 0, .6);" +
+      " font: 600 12px/1.3 'Segoe UI', Tahoma, Arial, sans-serif; }" +
+    "#lexam.show { display: block; }" +
+    "#lexam h2 { margin: 0 0 2px; font-size: 12px; letter-spacing: .6px; color: #8ef3ff; }" +
+    "#lexam .xsub { margin: 0 0 9px; font-size: 10px; font-weight: 500; color: #8aa8c8; }" +
+    "#lexam .xclose { position: absolute; top: 8px; right: 9px; width: 24px; height: 24px; padding: 0;" +
+      " border-radius: 8px; cursor: pointer; color: #9fc4e8; background: rgba(28, 50, 92, .9);" +
+      " border: 1px solid rgba(96, 214, 255, .3); font: 700 13px/1 'Segoe UI', sans-serif; }" +
+    "#lexam .xrow { display: flex; align-items: center; gap: 7px; padding: 5px 0;" +
+      " border-top: 1px solid rgba(96, 214, 255, .12); }" +
+    "#lexam .xrow b { flex: 1 1 auto; font-size: 11.5px; font-weight: 600; }" +
+    "#lexam .xrow i { display: block; font-size: 9.5px; font-style: normal; font-weight: 500; color: #8aa8c8; }" +
+    "#lexam .xgo { flex: 0 0 auto; padding: 6px 10px; border-radius: 8px; cursor: pointer;" +
+      " color: #04121f; background: linear-gradient(180deg, #9be9ff, #4cc3ec); border: 1px solid #8ef3ff;" +
+      " font: 700 10.5px/1 'Segoe UI', Tahoma, Arial, sans-serif; }" +
+    "#lexam .xkeys { margin-top: 9px; padding-top: 7px; border-top: 1px solid rgba(96, 214, 255, .12);" +
+      " font-size: 9.5px; font-weight: 500; color: #8aa8c8; line-height: 1.5; }" +
+    "@media (max-width: 759px), (max-height: 520px) {" +
+      " #lexam { right: 8px; left: 8px; top: auto; bottom: 72px; transform: none; width: auto; max-height: 50vh; }" +
+      " #dock.open ~ #lexam { display: none; } }";
+  document.head.appendChild(xcss);
+
+  var exam = document.createElement("div");
+  exam.id = "lexam";
+  exam.setAttribute("role", "dialog");
+  exam.setAttribute("aria-label", "قائمة المتطلبات");
+
+  var eh = document.createElement("h2");
+  eh.textContent = "متطلبات المشروع · CHECKLIST";
+  var esub = document.createElement("p");
+  esub.className = "xsub";
+  esub.textContent = "اضغط شغّل جنب أي حركة لتشوفها";
+  var ex = document.createElement("button");
+  ex.className = "xclose";
+  ex.type = "button";
+  ex.textContent = "×";
+  ex.setAttribute("aria-label", "إغلاق");
+  exam.appendChild(eh);
+  exam.appendChild(esub);
+  exam.appendChild(ex);
+
+  checklist.forEach(function (row, i) {
+    var r = document.createElement("div");
+    r.className = "xrow";
+    var b = document.createElement("b");
+    b.textContent = (i + 1) + ". " + row[0];
+    var en = document.createElement("i");
+    en.textContent = row[1];
+    b.appendChild(en);
+    var go = document.createElement("button");
+    go.className = "xgo";
+    go.type = "button";
+    go.textContent = "شغّل";
+    go.addEventListener("click", function () {
+      if (typeof endIntro === "function") endIntro();
+      if (typeof touchInput === "function") touchInput();
+      blip(560);
+      row[2]();
+    });
+    r.appendChild(b);
+    r.appendChild(go);
+    exam.appendChild(r);
+  });
+
+  var keys = document.createElement("div");
+  keys.className = "xkeys";
+  keys.textContent = "W A S D حركة · Q E لف الكاميرا · Space رقص · C لون الضوء · " +
+    "J نطة · P صورة · T تحويلات · M مربع · V سينمائي · H إخفاء اللوحة";
+  exam.appendChild(keys);
+  document.body.appendChild(exam);
+
+  function setExam(open) {
+    exam.classList.toggle("show", open);
+    examBtn.classList.toggle("on", open);
+  }
+  ex.addEventListener("click", function () { setExam(false); });
+  addEventListener("keydown", function (e) {
+    if (e.code === "Escape" && exam.classList.contains("show")) setExam(false);
+  });
+
+  /* --------------------------- fullscreen -------------------------------
+     For a projector in the hall: the same page, without the browser's bars. */
+  var fsBtn = document.createElement("button");
+  fsBtn.className = "lbtn";
+  fsBtn.type = "button";
+  fsBtn.textContent = "⛶ ملء الشاشة";
+  fsBtn.title = "ملء الشاشة للعرض في القاعة";
+  if (!document.documentElement.requestFullscreen) fsBtn.style.display = "none";
+  fsBtn.addEventListener("click", function () {
+    if (document.fullscreenElement) {
+      if (document.exitFullscreen) document.exitFullscreen();
+    } else if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen();
+    }
+  });
+  tools.insertBefore(fsBtn, tools.firstChild);
+
 })();
