@@ -1373,3 +1373,152 @@
     keymap: function () { return map.style.display !== "none"; }
   };
 })();
+
+/* ==========================================================================
+   SIXTH BLOCK - poses you can name and bring back, a randomise button that
+   stays inside the joint limits, the limits themselves, a cinematic mode that
+   hides every panel, a hint on the first visit, and a printable command sheet.
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (typeof J === "undefined") return;
+  var tools = document.getElementById("ltools");
+
+  /* ---- 53: the limits every joint is kept inside --------------------- */
+  var LIM = { headYaw: [-1.2, 1.2], armR: [-0.3, 2.4], armL: [-0.3, 2.4], elbowR: [0, 2.2], elbowL: [0, 2.2],
+              legR: [-1.1, 1.1], legL: [-1.1, 1.1], kneeR: [0, 1.8], kneeL: [0, 1.8] };
+  function clampAll() {
+    var k, r;
+    for (k in LIM) {
+      if (!LIM.hasOwnProperty(k)) continue;
+      r = LIM[k];
+      if (typeof J[k] === "number") J[k] = Math.max(r[0], Math.min(r[1], J[k]));
+    }
+  }
+  setInterval(clampAll, 200);
+
+  function snapshot() {
+    var o = {};
+    for (var k in LIM) if (LIM.hasOwnProperty(k)) o[k] = J[k];
+    return o;
+  }
+  function restore(o) {
+    for (var k in LIM) if (LIM.hasOwnProperty(k) && typeof o[k] === "number") J[k] = o[k];
+    clampAll();
+  }
+
+  function btn(text, id, label) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "lbtn"; b.textContent = text;
+    if (id) b.id = id;
+    if (label) b.setAttribute("aria-label", label);
+    if (tools) tools.appendChild(b);
+    return b;
+  }
+
+  /* ---- 51: a pose library, saved by name ---------------------------- */
+  var store = {};
+  try { store = JSON.parse(localStorage.getItem("lumi-poses") || "{}") || {}; } catch (e) { store = {}; }
+  var nameIn = document.createElement("input");
+  nameIn.id = "lposename"; nameIn.type = "text"; nameIn.placeholder = "اسم الوقفة";
+  nameIn.style.cssText = "width:92px;background:#0b1420;color:#cfe6ff;border:1px solid #24405e;border-radius:6px;padding:2px 5px;font:11px system-ui";
+  if (tools) tools.appendChild(nameIn);
+  var saveBtn = btn("💾", "lposesave", "احفظ الوقفة");
+  var pick = document.createElement("select");
+  pick.id = "lposepick";
+  pick.style.cssText = "background:#0b1420;color:#cfe6ff;border:1px solid #24405e;border-radius:6px;padding:2px 4px;font:11px system-ui";
+  if (tools) tools.appendChild(pick);
+  function paintPick() {
+    pick.innerHTML = "";
+    var k, first = document.createElement("option");
+    first.value = ""; first.textContent = "وقفة محفوظة";
+    pick.appendChild(first);
+    for (k in store) if (store.hasOwnProperty(k)) {
+      var o = document.createElement("option"); o.value = k; o.textContent = k; pick.appendChild(o);
+    }
+  }
+  paintPick();
+  saveBtn.addEventListener("click", function () {
+    var n = (nameIn.value || "").trim() || ("وقفة " + (Object.keys(store).length + 1));
+    store[n] = snapshot();
+    try { localStorage.setItem("lumi-poses", JSON.stringify(store)); } catch (e) {}
+    paintPick(); pick.value = n;
+  });
+  pick.addEventListener("change", function () {
+    if (pick.value && store[pick.value]) restore(store[pick.value]);
+  });
+
+  /* ---- 52: a randomise button that stays safe ----------------------- */
+  var rndBtn = btn("🎲", "lrandpose", "وقفة عشوائية");
+  rndBtn.addEventListener("click", function () {
+    var k, r;
+    for (k in LIM) if (LIM.hasOwnProperty(k)) {
+      r = LIM[k];
+      J[k] = r[0] + Math.random() * (r[1] - r[0]) * 0.8;
+    }
+    clampAll();
+  });
+
+  /* ---- 38: a cinematic mode that hides every panel ------------------ */
+  var css = document.createElement("style");
+  css.id = "lumi-cine-css";
+  css.textContent = "html.lumi-cine #ltools,html.lumi-cine #lread,html.lumi-cine #lexam,html.lumi-cine #lpad," +
+    "html.lumi-cine header,html.lumi-cine footer{display:none!important}" +
+    "html.lumi-cine #lumi-cine-exit{display:block!important}";
+  document.head.appendChild(css);
+  var cineBtn = btn("🎬", "lcine", "وضع سينمائي");
+  var cineExit = document.createElement("button");
+  cineExit.type = "button"; cineExit.id = "lumi-cine-exit"; cineExit.textContent = "اخرج من الوضع السينمائي";
+  cineExit.style.cssText = "display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;" +
+    "background:rgba(10,16,24,.9);color:#d6e8ff;border:1px solid #24405e;border-radius:20px;padding:6px 14px;font:12px system-ui";
+  document.body.appendChild(cineExit);
+  function cine(on) { document.documentElement.classList.toggle("lumi-cine", !!on); }
+  cineBtn.addEventListener("click", function () { cine(true); });
+  cineExit.addEventListener("click", function () { cine(false); });
+
+  /* ---- 82: a hint on the first visit only --------------------------- */
+  var hint = document.createElement("div");
+  hint.id = "lumihint";
+  hint.style.cssText = "position:fixed;left:14px;bottom:76px;z-index:70;max-width:250px;background:rgba(8,14,22,.95);" +
+    "color:#d6e8ff;border:1px solid #24405e;border-radius:10px;padding:10px 12px;font:12px/1.6 system-ui";
+  hint.innerHTML = "اسحب بالماوس تلف حوالين لومي · بعّد بالعجلة · W A S D يمشي" +
+    "<br><button type='button' id='lumihintclose' style='margin-top:6px;background:#16283c;color:#d6e8ff;border:0;border-radius:6px;padding:3px 8px'>تمام</button>";
+  var seen = "1";
+  try { seen = localStorage.getItem("lumi-hint") || ""; } catch (e) {}
+  if (!seen) {
+    document.body.appendChild(hint);
+    var hc = document.getElementById("lumihintclose");
+    if (hc) hc.addEventListener("click", function () {
+      hint.remove();
+      try { localStorage.setItem("lumi-hint", "1"); } catch (e) {}
+    });
+  }
+
+  /* ---- 62: a printable sheet of every command ----------------------- */
+  var printBtn = btn("🖨", "lprint", "ورقة الأوامر");
+  printBtn.addEventListener("click", function () {
+    var rows = [["W A S D", "يمشي لقدام وورا وشمال ويمين"], ["↑ ↓ ← →", "نفس الحركة"],
+      ["Q / E", "يلف الكاميرا حوالين لومي"], ["عجلة الماوس", "تقرّب وتبعّد"],
+      ["1 2 3 4", "أربع زوايا كاميرا جاهزة"], ["R", "يرجع لوقفة الراحة"],
+      ["Shift", "جري"], ["Space", "وقفة"], ["F", "يتبع المؤشر"], ["M", "مصفوفة المشهد"]];
+    var html = "<!doctype html><meta charset=utf-8><title>Lumi - command sheet</title>" +
+      "<style>body{font:14px/1.7 system-ui;margin:28px;color:#111}h1{font-size:20px}" +
+      "table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #ccc;padding:6px 8px}" +
+      "td:first-child{font-family:ui-monospace,monospace;white-space:nowrap;width:150px}</style>" +
+      "<h1>Lumi - every command</h1><table>" +
+      rows.map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("") +
+      "</table>";
+    var w = window.open("", "_blank");
+    if (w) { w.document.write(html); w.document.close(); w.focus(); w.print(); }
+  });
+
+  window.lumiPoses = {
+    names: function () { return Object.keys(store); },
+    save: function (n) { store[n] = snapshot(); try { localStorage.setItem("lumi-poses", JSON.stringify(store)); } catch (e) {} paintPick(); return n; },
+    load: function (n) { if (store[n]) restore(store[n]); return !!store[n]; },
+    random: function () { rndBtn.click(); },
+    limits: function () { return JSON.parse(JSON.stringify(LIM)); },
+    cinematic: function (on) { cine(on); return document.documentElement.classList.contains("lumi-cine"); },
+    hintShown: function () { return !!document.getElementById("lumihint"); }
+  };
+})();
