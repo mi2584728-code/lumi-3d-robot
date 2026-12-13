@@ -31,7 +31,7 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 [x] 21. Left and right strafe buttons on the pad
 [x] 22. A turn-in-place pair of buttons separate from walking
 [ ] 23. A sprint toggle for the walk speed
-[ ] 24. A gesture list on the page for touch users
+[x] 24. A gesture list on the page for touch users
 [!] 25. Confirm the pad and the sliders behave on a real handset, not only in a resized window
 [!] 26. Check the page in Firefox and Safari, which draw WebGL differently from Chrome
 
@@ -42,9 +42,9 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 [x] 28. A guided tour that walks the camera around the scene
 [x] 29. Save the visitor's last camera position between visits
 [ ] 30. A share link that carries the camera in the URL
-[ ] 31. A slow orbit that starts again after a minute of no input
-[ ] 32. A first-person view from Lumi's eyes
-[ ] 33. A top-down plan view for the arena
+[x] 31. A slow orbit that starts again after a minute of no input
+[x] 32. A first-person view from Lumi's eyes
+[x] 33. A top-down plan view for the arena
 [ ] 34. A camera that follows Lumi while he walks
 [ ] 35. A zoom limit so the camera cannot enter the robot's body
 [ ] 36. A field-of-view slider
