@@ -1249,3 +1249,127 @@
     show: function (on) { stick.style.display = on ? "block" : "none"; }
   };
 })();
+
+/* ==========================================================================
+   FIFTH BLOCK - time and light: a pause that leaves the camera free, a single
+   step, a speed slider, a sprint toggle, the key map inside the page, a
+   camera that stays behind Lumi, and two panel themes.
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (typeof update !== "function" || typeof L === "undefined") return;
+  var tools = document.getElementById("ltools");
+  var MOVE = ["KeyW", "KeyS", "KeyA", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+
+  var paused = false, speedMul = 1, sprint = false, followOn = false, upBase = update;
+
+  /* ---- 6: pause freezes the robot, the camera still moves ------------- */
+  /* ---- 5: one step at a time while paused ---------------------------- */
+  /* ---- 16: a speed slider for the whole scene ------------------------ */
+  /* ---- 23: a sprint toggle ------------------------------------------ */
+  update = function (dt) {
+    if (paused) {
+      var saved = {};
+      MOVE.forEach(function (k) { saved[k] = keys[k]; keys[k] = false; });
+      upBase(dt);
+      MOVE.forEach(function (k) { keys[k] = saved[k]; });
+    } else {
+      upBase(dt * speedMul * (sprint ? 1.8 : 1));
+    }
+    /* ---- 34: the camera keeps itself behind Lumi --------------------- */
+    if (followOn) {
+      var want = L.heading, d = want - L.camYaw;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      L.camYaw += d * 0.08;
+    }
+  };
+
+  function btn(text, id, label) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "lbtn"; b.textContent = text;
+    if (id) b.id = id;
+    if (label) b.setAttribute("aria-label", label);
+    if (tools) tools.appendChild(b);
+    return b;
+  }
+
+  var pauseBtn = btn("⏸", "lpause", "وقّف الحركة");
+  pauseBtn.addEventListener("click", function () {
+    paused = !paused;
+    pauseBtn.textContent = paused ? "▶" : "⏸";
+    pauseBtn.setAttribute("aria-pressed", paused ? "true" : "false");
+  });
+  var stepBtn = btn("⏭", "lstep", "خطوة واحدة");
+  stepBtn.addEventListener("click", function () {
+    var saved = {};
+    MOVE.forEach(function (k) { saved[k] = keys[k]; keys[k] = false; });
+    upBase(1 / 60);
+    MOVE.forEach(function (k) { keys[k] = saved[k]; });
+  });
+
+  var spd = document.createElement("input");
+  spd.type = "range"; spd.id = "lspeed"; spd.min = "0.25"; spd.max = "2"; spd.step = "0.05"; spd.value = "1";
+  spd.style.cssText = "width:88px;vertical-align:middle";
+  spd.setAttribute("aria-label", "سرعة المشهد");
+  if (tools) tools.appendChild(spd);
+  spd.addEventListener("input", function () { speedMul = parseFloat(spd.value) || 1; });
+
+  var sprintBtn = btn("🏃", "lsprint", "جري");
+  sprintBtn.addEventListener("click", function () {
+    sprint = !sprint;
+    sprintBtn.setAttribute("aria-pressed", sprint ? "true" : "false");
+    sprintBtn.style.outline = sprint ? "2px solid #4fd1c5" : "";
+  });
+
+  var followBtn = btn("🎥", "lfollow", "كاميرا تتبع");
+  followBtn.addEventListener("click", function () {
+    followOn = !followOn;
+    followBtn.setAttribute("aria-pressed", followOn ? "true" : "false");
+    followBtn.style.outline = followOn ? "2px solid #4fd1c5" : "";
+  });
+
+  /* ---- 17: the key map drawn inside the page ------------------------- */
+  var keyBtn = btn("⌨", "lkeymap", "خريطة المفاتيح");
+  var map = document.createElement("div");
+  map.id = "lkeymapbox";
+  map.style.cssText = "display:none;position:fixed;right:12px;bottom:72px;z-index:60;background:rgba(8,14,22,.95);" +
+    "color:#d6e8ff;border:1px solid #24405e;border-radius:10px;padding:10px 12px;font:12px/1.7 ui-monospace,monospace;max-width:260px";
+  map.innerHTML = "<b>المفاتيح</b><br>" +
+    "W A S D · يمشي<br>↑ ↓ ← → · نفس الحركة<br>Q / E · يلف الكاميرا<br>Shift · جري<br>" +
+    "Space · وقفة<br>1 2 3 4 · زوايا الكاميرا<br>R · يرجع للراحة<br>F · يتبع المؤشر<br>" +
+    "M · مصفوفة المشهد<br>K · قائمة الإنجاز<br>H · يخفي اللوحات";
+  document.body.appendChild(map);
+  keyBtn.addEventListener("click", function () {
+    map.style.display = map.style.display === "none" ? "block" : "none";
+  });
+
+  /* ---- 75 / 76: two panel themes ------------------------------------ */
+  var themeCss = document.createElement("style");
+  themeCss.id = "lumi-theme-css";
+  themeCss.textContent =
+    "html.lumi-night #ltools,html.lumi-night #lread,html.lumi-night #lexam,html.lumi-night #lsheet{background:rgba(4,8,14,.96)!important;color:#c9dbf0!important;border-color:#16283c!important}" +
+    "html.lumi-light #ltools,html.lumi-light #lread,html.lumi-light #lexam,html.lumi-light #lsheet{background:rgba(248,250,252,.97)!important;color:#16202c!important;border-color:#c8d4e0!important}" +
+    "html.lumi-light #ltools .lbtn,html.lumi-light #lread button,html.lumi-light #lexam button{background:#eef3f8!important;color:#16202c!important}" +
+    "html.lumi-light #lkeymapbox{background:rgba(250,252,255,.97)!important;color:#16202c!important;border-color:#c8d4e0!important}";
+  document.head.appendChild(themeCss);
+  var themeBtn = btn("🌓", "ltheme", "ثيم اللوحات");
+  var themeState = 0; /* 0 default, 1 night, 2 light */
+  themeBtn.addEventListener("click", function () {
+    themeState = (themeState + 1) % 3;
+    document.documentElement.classList.toggle("lumi-night", themeState === 1);
+    document.documentElement.classList.toggle("lumi-light", themeState === 2);
+  });
+
+  window.lumiTime = {
+    paused: function () { return paused; },
+    pause: function (on) { paused = !!on; pauseBtn.textContent = on ? "▶" : "⏸"; },
+    step: function (n) { var i; for (i = 0; i < (n || 1); i++) { var s = {}; MOVE.forEach(function (k) { s[k] = keys[k]; keys[k] = false; }); upBase(1 / 60); MOVE.forEach(function (k) { keys[k] = s[k]; }); } },
+    speed: function () { return speedMul; },
+    setSpeed: function (v) { speedMul = v; spd.value = String(v); },
+    sprint: function (on) { sprint = !!on; },
+    follow: function (on) { followOn = !!on; },
+    theme: function () { return themeState; },
+    keymap: function () { return map.style.display !== "none"; }
+  };
+})();
