@@ -49,7 +49,7 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 [ ] 35. A zoom limit so the camera cannot enter the robot's body
 [ ] 36. A field-of-view slider
 [ ] 37. A screenshot button that captures the canvas, not the screen
-[ ] 38. A 'cinematic' toggle that hides every panel while it flies
+[x] 38. A 'cinematic' toggle that hides every panel while it flies
 [!] 39. Check the framing on a 1366x768 projector, the size of the hall screen
 
 
@@ -66,9 +66,9 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 [ ] 48. A dance that is a real sequence, not a loop of one joint
 [ ] 49. A jump with a take-off and a landing squash
 [ ] 50. A 'look at the pointer' toggle so the head can be freed
-[ ] 51. A pose library that can be saved and restored by name
-[ ] 52. A randomise button that builds a safe pose
-[ ] 53. Limits on every joint so a slider cannot break the mesh
+[x] 51. A pose library that can be saved and restored by name
+[x] 52. A randomise button that builds a safe pose
+[x] 53. Limits on every joint so a slider cannot break the mesh
 [ ] 54. A skeleton overlay that draws the joint axes
 [ ] 55. A trail behind the hand during a wave
 [ ] 56. A shadow that follows the light colour
@@ -81,7 +81,7 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 [x] 59. Defence mode that hides the teaching panels during a presentation
 [x] 60. A progress count in the checklist header
 [x] 61. Tick marks that persist between visits
-[ ] 62. A print sheet of every command, for handing out in the hall
+[x] 62. A print sheet of every command, for handing out in the hall
 [!] 63. Deliver the printed sheet to the hall, which needs the owner
 [ ] 64. A step-by-step mode that explains one transformation at a time
 [ ] 65. A live matrix readout next to the robot while a joint moves
@@ -105,7 +105,7 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 [ ] 79. Rain in the arena, matching the garage scene
 [ ] 80. A skyline that changes with the time of day
 [ ] 81. A loading panel that reports real progress, not a fixed delay
-[ ] 82. A hint bubble on the first visit only
+[x] 82. A hint bubble on the first visit only
 [ ] 83. A 'reduce motion' switch that calms the tour and the drift
 [ ] 84. A colour-blind safe palette for the joint highlight colours
 [ ] 85. A subtle vignette so the robot stands out from the arena
