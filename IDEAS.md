@@ -9,9 +9,9 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 ## Controls and input
 
 [x] 1. A movement pad for phones instead of only the keyboard
-[ ] 2. Arrow keys move the robot, not only WASD
+[x] 2. Arrow keys move the robot, not only WASD
 [ ] 3. A joystick that steers and turns at the same time
-[ ] 4. Double tap the canvas to send Lumi back to the centre
+[x] 4. Double tap the canvas to send Lumi back to the centre
 [ ] 5. A step-one-frame button that works while the scene is paused
 [ ] 6. A pause that freezes the robot but keeps the camera free
 [ ] 7. A reset that puts every joint back to its rest angle
@@ -25,11 +25,11 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 [x] 15. A camera and frame-rate readout pill
 [ ] 16. A speed slider for the whole scene
 [ ] 17. A key map drawn inside the page rather than the panel text
-[ ] 18. A wheel-over-canvas guard so the page does not scroll while zooming
+[x] 18. A wheel-over-canvas guard so the page does not scroll while zooming
 [ ] 19. A drag threshold so a click on Lumi is not read as an orbit
 [ ] 20. A 'hold to walk' button that keeps moving while the finger stays down
-[ ] 21. Left and right strafe buttons on the pad
-[ ] 22. A turn-in-place pair of buttons separate from walking
+[x] 21. Left and right strafe buttons on the pad
+[x] 22. A turn-in-place pair of buttons separate from walking
 [ ] 23. A sprint toggle for the walk speed
 [ ] 24. A gesture list on the page for touch users
 [!] 25. Confirm the pad and the sliders behave on a real handset, not only in a resized window
@@ -40,7 +40,7 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 
 [x] 27. Six named camera presets
 [x] 28. A guided tour that walks the camera around the scene
-[ ] 29. Save the visitor's last camera position between visits
+[x] 29. Save the visitor's last camera position between visits
 [ ] 30. A share link that carries the camera in the URL
 [ ] 31. A slow orbit that starts again after a minute of no input
 [ ] 32. A first-person view from Lumi's eyes
