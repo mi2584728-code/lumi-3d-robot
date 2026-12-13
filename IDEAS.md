@@ -14,7 +14,7 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 [x] 4. Double tap the canvas to send Lumi back to the centre
 [ ] 5. A step-one-frame button that works while the scene is paused
 [ ] 6. A pause that freezes the robot but keeps the camera free
-[ ] 7. A reset that puts every joint back to its rest angle
+[x] 7. A reset that puts every joint back to its rest angle
 [x] 8. Camera presets with a single tap
 [x] 9. Pose presets (stand, wave, sit, arms up) with a single tap
 [x] 10. A colour palette that recolours the shell at runtime
