@@ -1048,7 +1048,7 @@
     if (urlCam) { wanted = urlCam; return; }
     try { var v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v && v.length === 3) wanted = v; } catch (e) {}
   })();
-  var holdUntil = Date.now() + 20000;
+  var holdUntil = Date.now() + 45000;   // the opening animation owns the camera for a while
   var hold = setInterval(function () {
     if (settled || !wanted || Date.now() > holdUntil) { clearInterval(hold); return; }
     applyCam(wanted);
