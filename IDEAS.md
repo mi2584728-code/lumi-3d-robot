@@ -542,3 +542,50 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 [ ] 455. On a phone, collapse the three pose buttons behind one menu, the column is nine buttons tall
 [ ] 456. Show which pose is saved on the restore button itself
 [x] 457. A done mark on each checklist row once it has been run
+
+
+## More ideas, to reach five hundred
+
+[ ] 458. A joint limits overlay that shows each joint's allowed range as an arc
+[ ] 459. A slow-motion slider for the animation speed
+[ ] 460. A pose-from-a-file helper that reads landmark numbers and snaps the joints
+[ ] 461. A compare-two-poses split view
+[ ] 462. A pose library with eight named poses saved on the device
+[ ] 463. A mirror pose button
+[ ] 464. A reset-one-joint on double click
+[ ] 465. A joint angle readout next to every slider
+[ ] 466. A button that copies the joint angles as JSON
+[ ] 467. A box that pastes joint angles back
+[ ] 468. A walk cycle preview with a speed slider
+[ ] 469. A wave gesture button
+[ ] 470. A sit down gesture
+[ ] 471. A pick up a box gesture with a prop
+[ ] 472. A throw gesture with a simple arc
+[ ] 473. A head-tracks-the-mouse toggle
+[ ] 474. A look-at-the-camera button
+[ ] 475. A blink animation on a random interval
+[ ] 476. A mouth open slider for the talking test
+[ ] 477. A speak-a-sentence button with the mouth driven by volume
+[ ] 478. A footprint decal under each foot while walking
+[ ] 479. A shadow toggle for the robot only
+[ ] 480. A wireframe view of the robot
+[ ] 481. A bone axes view showing each joint's local axes
+[ ] 482. A reach envelope sphere for the arm
+[ ] 483. A collision check that turns a joint red when it would pass through the body
+[ ] 484. A part picker list that highlights one part at a time
+[ ] 485. A part info card with that part's vertex count
+[ ] 486. A texture swap for the robot's panels
+[ ] 487. A colour scheme picker with three presets
+[ ] 488. A size slider that keeps the proportions
+[ ] 489. A kid mode that scales the robot down and speeds up the gestures
+[ ] 490. A poster mode that turns the robot into a titled still
+[ ] 491. A screenshot button that saves a clean PNG
+[ ] 492. A turnaround of four angles as one image
+[ ] 493. A spin-the-base toggle
+[ ] 494. A floor grid toggle with a metre ruler
+[ ] 495. A stage light toggle with a soft spot from above
+[ ] 496. A reflector card on the floor
+[ ] 497. A background picker (studio, garage, city)
+[ ] 498. A camera dolly that circles the robot once
+[ ] 499. A tour that plays six poses with captions
+[ ] 500. A handover note inside the page that lists what is unfinished
