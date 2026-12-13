@@ -998,7 +998,8 @@
    ========================================================================== */
 (function () {
   "use strict";
-  if (typeof L === "undefined" || !L) return;
+  var L = window.lumiState;
+  if (!L) return;
   var KEY = "lumi.cam.v1", urlCam = null;
 
   /* ---- 4: a double tap (or double click) on the canvas centres Lumi ---- */
