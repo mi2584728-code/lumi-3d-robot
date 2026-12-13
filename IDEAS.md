@@ -10,10 +10,10 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 
 [x] 1. A movement pad for phones instead of only the keyboard
 [x] 2. Arrow keys move the robot, not only WASD
-[ ] 3. A joystick that steers and turns at the same time
+[x] 3. A joystick that steers and turns at the same time
 [x] 4. Double tap the canvas to send Lumi back to the centre
-[ ] 5. A step-one-frame button that works while the scene is paused
-[ ] 6. A pause that freezes the robot but keeps the camera free
+[x] 5. A step-one-frame button that works while the scene is paused
+[x] 6. A pause that freezes the robot but keeps the camera free
 [x] 7. A reset that puts every joint back to its rest angle
 [x] 8. Camera presets with a single tap
 [x] 9. Pose presets (stand, wave, sit, arms up) with a single tap
@@ -23,14 +23,14 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 [x] 13. An action row (wave, dance, jump, look around)
 [x] 14. Full screen for the canvas
 [x] 15. A camera and frame-rate readout pill
-[ ] 16. A speed slider for the whole scene
-[ ] 17. A key map drawn inside the page rather than the panel text
+[x] 16. A speed slider for the whole scene
+[x] 17. A key map drawn inside the page rather than the panel text
 [x] 18. A wheel-over-canvas guard so the page does not scroll while zooming
 [x] 19. A drag threshold so a click on Lumi is not read as an orbit
 [x] 20. A 'hold to walk' button that keeps moving while the finger stays down
 [x] 21. Left and right strafe buttons on the pad
 [x] 22. A turn-in-place pair of buttons separate from walking
-[ ] 23. A sprint toggle for the walk speed
+[x] 23. A sprint toggle for the walk speed
 [x] 24. A gesture list on the page for touch users
 [!] 25. Confirm the pad and the sliders behave on a real handset, not only in a resized window
 [!] 26. Check the page in Firefox and Safari, which draw WebGL differently from Chrome
@@ -45,7 +45,7 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 [x] 31. A slow orbit that starts again after a minute of no input
 [x] 32. A first-person view from Lumi's eyes
 [x] 33. A top-down plan view for the arena
-[ ] 34. A camera that follows Lumi while he walks
+[x] 34. A camera that follows Lumi while he walks
 [ ] 35. A zoom limit so the camera cannot enter the robot's body
 [ ] 36. A field-of-view slider
 [ ] 37. A screenshot button that captures the canvas, not the screen
@@ -98,8 +98,8 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 ## Look and feel
 
 [x] 74. English sub-labels under the Arabic dock labels
-[ ] 75. A darker panel theme that matches the night arena
-[ ] 76. A light theme for a bright room
+[x] 75. A darker panel theme that matches the night arena
+[x] 76. A light theme for a bright room
 [ ] 77. Rounded, softer shadows on the robot's materials
 [ ] 78. A ground reflection under Lumi
 [ ] 79. Rain in the arena, matching the garage scene
