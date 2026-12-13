@@ -26,8 +26,8 @@ machine cannot give (a real handset, a recorded video, or the owner's decision).
 [ ] 16. A speed slider for the whole scene
 [ ] 17. A key map drawn inside the page rather than the panel text
 [x] 18. A wheel-over-canvas guard so the page does not scroll while zooming
-[ ] 19. A drag threshold so a click on Lumi is not read as an orbit
-[ ] 20. A 'hold to walk' button that keeps moving while the finger stays down
+[x] 19. A drag threshold so a click on Lumi is not read as an orbit
+[x] 20. A 'hold to walk' button that keeps moving while the finger stays down
 [x] 21. Left and right strafe buttons on the pad
 [x] 22. A turn-in-place pair of buttons separate from walking
 [ ] 23. A sprint toggle for the walk speed
