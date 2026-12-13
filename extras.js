@@ -1034,17 +1034,27 @@
     if (urlCam) return applyCam(urlCam);
     try { return applyCam(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) { return false; }
   }
-  /* the opening animation drives the camera for the first seconds, so the
-     saved view is applied after it, and only if the visitor has not moved it */
+  /* the opening animation drives the camera for its first seconds and would
+     overwrite the saved view, so the chosen view is held for a while: it is
+     re-applied every quarter second until the visitor touches the camera
+     (or twenty seconds pass), then the visitor owns it. */
   var settled = false;
-  function settle() {
-    if (settled) return;
-    settled = true;
-    restore();
-  }
-  setTimeout(settle, 1600);
-  addEventListener("pointerup", function () { saveCam(); settled = true; });
-  addEventListener("wheel", function () { saveCam(); settled = true; }, { passive: true });
+  function release() { settled = true; }
+  addEventListener("pointerdown", release, true);
+  addEventListener("wheel", release, true);
+  addEventListener("keydown", release, true);
+  var wanted = null;
+  (function pickWanted() {
+    if (urlCam) { wanted = urlCam; return; }
+    try { var v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v && v.length === 3) wanted = v; } catch (e) {}
+  })();
+  var holdUntil = Date.now() + 20000;
+  var hold = setInterval(function () {
+    if (settled || !wanted || Date.now() > holdUntil) { clearInterval(hold); return; }
+    applyCam(wanted);
+  }, 250);
+  addEventListener("pointerup", function () { if (settled) saveCam(); });
+  addEventListener("wheel", function () { if (settled) saveCam(); }, { passive: true });
 
   var shareBtn = document.createElement("button");
   shareBtn.type = "button";
