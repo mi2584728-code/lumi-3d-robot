@@ -1180,3 +1180,72 @@
     orbiting: function () { return orbiting; }
   };
 })();
+
+/* ==========================================================================
+   A fourth extras block: one round stick that walks and turns at the same
+   time (the pad's four buttons can only do one at a time).
+   ========================================================================== */
+(function () {
+  "use strict";
+  var stick = document.createElement("div");
+  stick.id = "lstick";
+  stick.style.cssText = "position:fixed;left:16px;bottom:16px;width:112px;height:112px;border-radius:50%;" +
+    "background:rgba(8,16,26,.72);border:1px solid #24405e;z-index:10;touch-action:none;display:none";
+  var knob = document.createElement("i");
+  knob.style.cssText = "position:absolute;left:36px;top:36px;width:40px;height:40px;border-radius:50%;" +
+    "background:rgba(90,220,255,.85);pointer-events:none";
+  stick.appendChild(knob);
+  document.body.appendChild(stick);
+
+  var held = {}, active = false;
+  function setKey(code, on) {
+    if (held[code] === on) return;
+    held[code] = on;
+    window.dispatchEvent(new KeyboardEvent(on ? "keydown" : "keyup", { code: code, bubbles: true }));
+  }
+  function clearAll() { ["KeyW", "KeyS", "KeyA", "KeyD"].forEach(function (k) { setKey(k, false); }); }
+
+  function move(ev) {
+    if (!active) return;
+    var r = stick.getBoundingClientRect();
+    var dx = ev.clientX - (r.left + r.width / 2), dy = ev.clientY - (r.top + r.height / 2);
+    var len = Math.hypot(dx, dy), max = 40;
+    if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+    knob.style.left = (36 + dx) + "px";
+    knob.style.top = (36 + dy) + "px";
+    setKey("KeyW", dy < -12);
+    setKey("KeyS", dy > 12);
+    setKey("KeyA", dx < -12);
+    setKey("KeyD", dx > 12);
+  }
+  stick.addEventListener("pointerdown", function (ev) {
+    active = true;
+    if (stick.setPointerCapture) stick.setPointerCapture(ev.pointerId);
+    move(ev);
+  });
+  stick.addEventListener("pointermove", move);
+  function end() {
+    active = false;
+    knob.style.left = "36px"; knob.style.top = "36px";
+    clearAll();
+  }
+  stick.addEventListener("pointerup", end);
+  stick.addEventListener("pointercancel", end);
+
+  if (("ontouchstart" in window) || navigator.maxTouchPoints > 0) stick.style.display = "block";
+
+  var toggle = document.createElement("button");
+  toggle.type = "button"; toggle.className = "lbtn"; toggle.id = "lstickbtn"; toggle.textContent = "🕹";
+  toggle.setAttribute("aria-label", "اظهر أو اخفي عصا التحكم");
+  toggle.addEventListener("click", function () {
+    stick.style.display = stick.style.display === "none" ? "block" : "none";
+  });
+  var tools = document.getElementById("ltools");
+  if (tools) tools.appendChild(toggle);
+
+  window.lumiStick = {
+    visible: function () { return stick.style.display !== "none"; },
+    keys: function () { return Object.keys(held).filter(function (k) { return held[k]; }); },
+    show: function (on) { stick.style.display = on ? "block" : "none"; }
+  };
+})();
