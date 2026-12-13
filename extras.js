@@ -1106,3 +1106,77 @@
     urlCam: function () { return urlCam; }
   };
 })();
+
+/* ==========================================================================
+   A third extras block: an eye view, a plan view, a slow orbit after a
+   minute of no input, and a short list of the touch gestures.
+   ========================================================================== */
+(function () {
+  "use strict";
+  var L = window.lumiState;
+  if (!L) return;
+  var tools = document.getElementById("ltools");
+
+  function say(msg) { if (typeof toast === "function") toast(msg); }
+
+  var saved = null, view = "free";
+  function remember() { if (!saved) saved = [L.camYaw, L.camPitch, L.camDist]; }
+  function eyeView() {
+    if (view === "eye") { freeView(); return; }
+    remember();
+    L.camDist = 0.6; L.camPitch = 0.05;
+    view = "eye";
+    say("من عين لومي");
+  }
+  function planView() {
+    if (view === "plan") { freeView(); return; }
+    remember();
+    L.camPitch = 1.22; L.camDist = 16;
+    view = "plan";
+    say("مسقط من فوق");
+  }
+  function freeView() {
+    if (saved) { L.camYaw = saved[0]; L.camPitch = saved[1]; L.camDist = saved[2]; }
+    saved = null; view = "free";
+    say("كاميرا حرة");
+  }
+
+  function btn(label, aria, fn) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "lbtn"; b.textContent = label;
+    b.setAttribute("aria-label", aria);
+    b.addEventListener("click", fn);
+    if (tools) tools.appendChild(b);
+    return b;
+  }
+  var eyeBtn = btn("👁", "شوف من عين لومي", eyeView);
+  var planBtn = btn("⬒", "شوف المسقط من فوق", planView);
+  eyeBtn.id = "leye"; planBtn.id = "lplan";
+
+  var idle = 0, orbiting = false;
+  setInterval(function () {
+    idle++;
+    if (idle >= 60) orbiting = true;
+    if (orbiting && view === "free") L.camYaw += 0.004;
+  }, 1000);
+  ["pointerdown", "wheel", "keydown", "touchstart"].forEach(function (ev) {
+    addEventListener(ev, function () { idle = 0; orbiting = false; }, true);
+  });
+
+  var list = document.createElement("details");
+  list.id = "lgestures";
+  list.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:9;max-width:230px;font:12px/1.6 system-ui,sans-serif;" +
+    "background:rgba(6,12,20,.86);color:#cfe6ff;border:1px solid #24405e;border-radius:10px;padding:6px 10px";
+  list.innerHTML = "<summary style='cursor:pointer'>إيماءات اللمس</summary>" +
+    "<div>دوسة على لومي: تسلّم · دبل تاتش على الشاشة: ترجع للنص · " +
+    "سحب بإصبع: تلف الكاميرا · عجلة الماوس أو إصبعين: زووم · " +
+    "السهم في الباد: تقدّم/ترجع/تتعدى · ⟲ ⟳: تلف في مكانها</div>";
+  document.body.appendChild(list);
+
+  window.lumiExtras3 = {
+    view: function () { return view; },
+    eye: eyeView, plan: planView, free: freeView,
+    idle: function () { return idle; },
+    orbiting: function () { return orbiting; }
+  };
+})();
