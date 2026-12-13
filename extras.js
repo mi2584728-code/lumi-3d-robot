@@ -990,3 +990,108 @@
   paint();
   window.lumiChecklist = { done: function () { return Object.keys(done).length; }, reset: function () { done = {}; store(); paint(); } };
 })();
+
+/* ==========================================================================
+   A second extras block: the camera remembers where you left it, a double
+   tap sends Lumi back to the middle, and a pair of buttons turns her in
+   place without walking.
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (typeof L === "undefined" || !L) return;
+  var KEY = "lumi.cam.v1", urlCam = null;
+
+  /* ---- 4: a double tap (or double click) on the canvas centres Lumi ---- */
+  var lastTap = 0;
+  function centre() {
+    L.x = 0; L.z = 0; L.heading = 0; L.speed = 0; L.spin = 0;
+    if (typeof toast === "function") toast("لومي رجعت للنص");
+  }
+  var cv = document.getElementById("glcanvas");
+  if (cv) {
+    cv.addEventListener("dblclick", centre);
+    cv.addEventListener("touchend", function () {
+      var now = Date.now();
+      if (now - lastTap < 330) centre();
+      lastTap = now;
+    }, { passive: true });
+  }
+
+  /* ---- 29/30: the camera is kept between visits, and can be shared ---- */
+  function camNow() { return [+L.camYaw.toFixed(3), +L.camPitch.toFixed(3), +L.camDist.toFixed(2)]; }
+  function saveCam() { try { localStorage.setItem(KEY, JSON.stringify(camNow())); } catch (e) {} }
+  function applyCam(v) {
+    if (!v || v.length !== 3) return false;
+    L.camYaw = v[0]; L.camPitch = v[1]; L.camDist = v[2];
+    return true;
+  }
+  (function readUrl() {
+    var m = /[?&]cam=([-\d.]+),([-\d.]+),([-\d.]+)/.exec(location.search || "");
+    if (m) urlCam = [+m[1], +m[2], +m[3]];
+  })();
+  function restore() {
+    if (urlCam) return applyCam(urlCam);
+    try { return applyCam(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) { return false; }
+  }
+  /* the opening animation drives the camera for the first seconds, so the
+     saved view is applied after it, and only if the visitor has not moved it */
+  var settled = false;
+  function settle() {
+    if (settled) return;
+    settled = true;
+    restore();
+  }
+  setTimeout(settle, 1600);
+  addEventListener("pointerup", function () { saveCam(); settled = true; });
+  addEventListener("wheel", function () { saveCam(); settled = true; }, { passive: true });
+
+  var shareBtn = document.createElement("button");
+  shareBtn.type = "button";
+  shareBtn.className = "lbtn";
+  shareBtn.id = "lcamshare";
+  shareBtn.textContent = "🔗 الكاميرا";
+  shareBtn.title = "انسخ لينك بيفتح على نفس زاوية الكاميرا";
+  shareBtn.addEventListener("click", function () {
+    var c = camNow();
+    var url = location.origin + location.pathname + "?cam=" + c[0] + "," + c[1] + "," + c[2];
+    if (navigator.clipboard) navigator.clipboard.writeText(url);
+    if (typeof toast === "function") toast("لينك الكاميرا اتنسخ");
+    return url;
+  });
+  var tools = document.getElementById("ltools");
+  if (tools) tools.appendChild(shareBtn);
+
+  /* ---- 22: turn in place, without walking ---- */
+  function turnButton(dir, label, aria) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "lbtn";
+    b.textContent = label;
+    b.setAttribute("aria-label", aria);
+    var timer = null;
+    function start(e) {
+      if (e) e.preventDefault();
+      if (timer) return;
+      timer = setInterval(function () { L.heading += dir * 0.085; }, 40);
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+    b.addEventListener("pointerdown", start);
+    b.addEventListener("pointerup", stop);
+    b.addEventListener("pointercancel", stop);
+    b.addEventListener("pointerleave", stop);
+    return b;
+  }
+  if (tools) {
+    tools.appendChild(turnButton(-1, "⟲", "لف لومي في مكانها لشمال"));
+    tools.appendChild(turnButton(1, "⟳", "لف لومي في مكانها ليمين"));
+  }
+
+  window.lumiExtras2 = {
+    centre: centre,
+    cam: camNow,
+    save: saveCam,
+    restore: restore,
+    turn: function (d) { L.heading += d; return +L.heading.toFixed(2); },
+    urlCam: function () { return urlCam; }
+  };
+})();
