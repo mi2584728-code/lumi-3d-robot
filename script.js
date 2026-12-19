@@ -2693,5 +2693,12 @@ toast = function (msg) { if (!shotMode) realToast(msg); };
 window.lumiState = L;      // the robot's own numbers, read by the extras blocks
 window.lumiSetDay = function (on) { dayTarget = on ? 1 : 0; };
 window.lumiIsDay = function () { return dayTarget > 0.5; };
+window.lumiLight = {
+  list: function () { return lightColors.map(function (c) { return c.name; }); },
+  set: function (index) { colorIdx = ((index % lightColors.length) + lightColors.length) % lightColors.length; glow = lightColors[colorIdx].rgb; },
+  get: function () { return colorIdx; }
+};
+window.lumiView = function (mode) { viewMode = ((mode % 3) + 3) % 3; };
+window.lumiViewNow = function () { return viewMode; };
 
 start();
