@@ -2691,6 +2691,7 @@ toast = function (msg) { if (!shotMode) realToast(msg); };
 
 // extras.js switches the sky between night and daylight through these
 window.lumiState = L;      // the robot's own numbers, read by the extras blocks
+window.lumiJoints = J;     // the joint angles, read and written by lab.js
 window.lumiSetDay = function (on) { dayTarget = on ? 1 : 0; };
 window.lumiIsDay = function () { return dayTarget > 0.5; };
 window.lumiLight = {
