@@ -626,6 +626,21 @@
     tools.style.bottom = "";
     tools.style.transform = "none";
     tools.style.top = top + "px";
+    /* Measured 24 Dec at 1440x900: the column is 1172 tall and the space between
+       the info box and the dock is about 700, so the last eight controls (the
+       keymap, the theme, the pose row, the dice, the cinematic button and the
+       print button) sat below the bottom edge with nothing to scroll them into
+       reach. Give the column the space it actually has and let it scroll. */
+    var avail = Math.max(180, dockTop - 12 - top);
+    if (colH > avail) {
+      tools.style.maxHeight = avail + "px";
+      tools.style.overflowY = "auto";
+      tools.style.overscrollBehavior = "contain";
+    } else {
+      tools.style.maxHeight = "";
+      tools.style.overflowY = "";
+      tools.style.overscrollBehavior = "";
+    }
   }
   placeTools();
   addEventListener("resize", placeTools);
