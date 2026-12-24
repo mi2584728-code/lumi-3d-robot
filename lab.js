@@ -133,10 +133,12 @@
       var md = document.getElementById("mdockbtn");
       var rr = rail ? rail.getBoundingClientRect() : null;
       var floorY = md ? md.getBoundingClientRect().top - 8 : innerHeight - 70;
+      var hudEl = document.getElementById("hud");
+      var topC = hudEl ? Math.round(hudEl.getBoundingClientRect().bottom) + 8 : 84;
       if (rr && rr.width > 40 && rr.right + 8 + 180 <= innerWidth) {
         box.style.left = Math.round(rr.right + 8) + "px";
-        box.style.top = "84px";
-        box.style.maxHeight = Math.max(200, Math.round(floorY - 84)) + "px";
+        box.style.top = topC + "px";
+        box.style.maxHeight = Math.max(200, Math.round(floorY - topC)) + "px";
       } else {
         box.style.left = "";
         box.style.top = "";
@@ -149,6 +151,9 @@
   }
   placeLab();
   addEventListener("resize", placeLab);
+  setTimeout(placeLab, 400);
+  setTimeout(placeLab, 1200);
+  setTimeout(placeLab, 2500);
 
   var rowsEl = document.getElementById("labrows");
   var slotsEl = document.getElementById("labslots");

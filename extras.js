@@ -622,9 +622,14 @@
       var floor = innerHeight - 60;
       if (md) { var mr = md.getBoundingClientRect(); if (mr.height > 10 && mr.top > 100) floor = mr.top - 8; }
       if (pad) { var pr = pad.getBoundingClientRect(); if (pr.height > 10 && pr.top > 100) floor = Math.min(floor, pr.top - 8); }
-      var topNow = tools.getBoundingClientRect().top || 84;
-      if (floor - topNow > 160) {
-        tools.style.maxHeight = Math.round(floor - topNow) + "px";
+      /* a fixed band: under the info panel, above the thumb pad or the dock
+         button, so the column cannot land on either of them */
+      var hudEl = document.getElementById("hud");
+      var topC = hudEl ? Math.round(hudEl.getBoundingClientRect().bottom) + 8 : 58;
+      tools.style.top = topC + "px";
+      tools.style.transform = "none";
+      if (floor - topC > 160) {
+        tools.style.maxHeight = Math.round(floor - topC) + "px";
         tools.style.overflowY = "auto";
         tools.style.overscrollBehavior = "contain";
       }
@@ -661,6 +666,10 @@
   placeTools();
   addEventListener("resize", placeTools);
   setTimeout(placeTools, 400);
+  /* the thumb pad and the dock button are built by the files loaded after this
+     one, so measure again once they exist */
+  setTimeout(placeTools, 1200);
+  setTimeout(placeTools, 2500);
 
   fsBtn.addEventListener("click", function () {
     if (document.fullscreenElement) {
