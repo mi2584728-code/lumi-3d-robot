@@ -64,8 +64,11 @@
     "#lab .wide{grid-column:1 / -1}",
     "#lab label{display:block;font-size:11px;color:#bcd6ee;margin:6px 0 2px}",
     "#lab input[type=range]{width:100%;accent-color:#46c8ff}",
-    "#lab .slots{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:4px}",
-    "#lab .slot{display:flex;gap:3px}",
+    /* measured at 390 wide: the pose grid was 12px wider than the panel, so the
+       panel grew a horizontal scrollbar it never needed. min-width:0 lets the
+       two columns shrink and the name button ellipsis instead of pushing out. */
+    "#lab .slots{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:4px;min-width:0}",
+    "#lab .slot{display:flex;gap:3px;min-width:0}",
     "#lab .slot button{padding:5px 4px;font-size:10px}",
     "#lab .slot .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}",
     "#lab .hint{font-size:10px;color:#7f9bb8;margin-top:6px;line-height:1.45}",
