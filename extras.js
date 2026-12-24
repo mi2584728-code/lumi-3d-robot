@@ -459,7 +459,20 @@
      -------------------------------------------------------------------- */
   function hit(sel) {
     var el = document.querySelector(sel);
-    if (el) el.click();
+    if (!el) return el;
+    /* The dock's hold buttons listen for pointerdown, not click (script.js: a
+       click passes a small dt, a held button passes the frame time), so a plain
+       .click() did nothing. Measured 24 Dec: checklist row 2 (rotation) left
+       L.heading at 0 and row 3 (scaling) left the size readout at x1.00 - two
+       dead buttons in the graded-requirements panel. Press the button the way
+       it actually listens, hold it for a moment, then let go. */
+    if (el.dataset && el.dataset.act) {
+      var o = { bubbles: true, cancelable: true, pointerId: 1, pointerType: "mouse", isPrimary: true };
+      el.dispatchEvent(new PointerEvent("pointerdown", o));
+      setTimeout(function () { el.dispatchEvent(new PointerEvent("pointerup", o)); }, 140);
+    } else {
+      el.click();
+    }
     return el;
   }
 
