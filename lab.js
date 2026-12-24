@@ -102,6 +102,34 @@
     "</div>";
   document.body.appendChild(box);
 
+  /* ---- the lab panel was drawn on top of the info panel -------------------
+     Measured 24 Dec at 1440x900: #lab sits at left 12, top 64, 236 wide, and
+     the info panel is 18..424 by 18..441 - they overlapped by 232x377, so the
+     shortcut list and the credit line were behind the sliders. On a wide window
+     with room for both, the lab now starts to the right of the info panel and
+     stops above the dock; on a narrow one the phone layout is untouched. */
+  function placeLab() {
+    var hud = document.getElementById("hud");
+    if (!hud) return;
+    var wide = innerWidth >= 760 && innerHeight >= 521;
+    var h = hud.getBoundingClientRect();
+    var labW = box.offsetWidth || 236;
+    if (wide && h.right + 12 + labW <= innerWidth - 12) {
+      box.style.left = Math.round(h.right + 12) + "px";
+    } else {
+      box.style.left = "";
+    }
+    var dock = document.getElementById("dock");
+    var dockTop = dock ? dock.getBoundingClientRect().top : innerHeight;
+    if (wide && dockTop > 200) {
+      box.style.maxHeight = Math.max(200, Math.round(dockTop - 12 - 64)) + "px";
+    } else {
+      box.style.maxHeight = "";
+    }
+  }
+  placeLab();
+  addEventListener("resize", placeLab);
+
   var rowsEl = document.getElementById("labrows");
   var slotsEl = document.getElementById("labslots");
   var slowEl = document.getElementById("labslow");
