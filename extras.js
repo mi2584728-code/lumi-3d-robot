@@ -611,7 +611,23 @@
     var rd = document.getElementById("lread");
     if (!wide) {
       tools.style.bottom = ""; tools.style.top = ""; tools.style.transform = "";
+      tools.style.maxHeight = ""; tools.style.overflowY = "";
       if (rd) rd.style.bottom = "";
+      /* Measured 24 Dec at 390x844: on a phone the column is 677 tall from y84,
+         while the thumb pad runs 636..770 and the dock button sits at 794 - the
+         column covered both. Keep it inside the band above them and let it
+         scroll, so every pill stays reachable. */
+      var pad = document.getElementById("lpad");
+      var md = document.getElementById("mdockbtn");
+      var floor = innerHeight - 60;
+      if (md) { var mr = md.getBoundingClientRect(); if (mr.height > 10 && mr.top > 100) floor = mr.top - 8; }
+      if (pad) { var pr = pad.getBoundingClientRect(); if (pr.height > 10 && pr.top > 100) floor = Math.min(floor, pr.top - 8); }
+      var topNow = tools.getBoundingClientRect().top || 84;
+      if (floor - topNow > 160) {
+        tools.style.maxHeight = Math.round(floor - topNow) + "px";
+        tools.style.overflowY = "auto";
+        tools.style.overscrollBehavior = "contain";
+      }
       return;
     }
     var d = document.getElementById("dock");

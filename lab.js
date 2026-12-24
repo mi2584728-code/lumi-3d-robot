@@ -123,8 +123,28 @@
     var dockTop = dock ? dock.getBoundingClientRect().top : innerHeight;
     if (wide && dockTop > 200) {
       box.style.maxHeight = Math.max(200, Math.round(dockTop - 12 - 64)) + "px";
+      box.style.top = "";
+    } else if (!wide) {
+      /* On a phone the tools rail is a column down the left edge, and the lab was
+         drawn straight over it - measured 390x844: rail 12..131, lab 8..210, an
+         overlap of 119x441 that covered half of every pill. Beside the rail
+         instead, in the band above the dock button. */
+      var rail = document.getElementById("ltools");
+      var md = document.getElementById("mdockbtn");
+      var rr = rail ? rail.getBoundingClientRect() : null;
+      var floorY = md ? md.getBoundingClientRect().top - 8 : innerHeight - 70;
+      if (rr && rr.width > 40 && rr.right + 8 + 180 <= innerWidth) {
+        box.style.left = Math.round(rr.right + 8) + "px";
+        box.style.top = "84px";
+        box.style.maxHeight = Math.max(200, Math.round(floorY - 84)) + "px";
+      } else {
+        box.style.left = "";
+        box.style.top = "";
+        box.style.maxHeight = "";
+      }
     } else {
       box.style.maxHeight = "";
+      box.style.top = "";
     }
   }
   placeLab();
