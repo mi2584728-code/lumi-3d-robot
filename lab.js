@@ -135,8 +135,12 @@
       var floorY = md ? md.getBoundingClientRect().top - 8 : innerHeight - 70;
       var hudEl = document.getElementById("hud");
       var topC = hudEl ? Math.round(hudEl.getBoundingClientRect().bottom) + 8 : 84;
-      if (rr && rr.width > 40 && rr.right + 8 + 180 <= innerWidth) {
-        box.style.left = Math.round(rr.right + 8) + "px";
+      var padEl = document.getElementById("lpad");
+      var pr = padEl ? padEl.getBoundingClientRect() : null;
+      var leftEdge = rr ? rr.right : 131;
+      if (pr && pr.width > 10) leftEdge = Math.max(leftEdge, pr.right);   /* the thumb pad reaches further right than the rail */
+      if (rr && rr.width > 40 && leftEdge + 8 + 180 <= innerWidth) {
+        box.style.left = Math.round(leftEdge + 8) + "px";
         box.style.top = topC + "px";
         box.style.maxHeight = Math.max(200, Math.round(floorY - topC)) + "px";
       } else {
