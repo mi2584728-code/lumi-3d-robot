@@ -1042,6 +1042,7 @@
     "#lexam .xcount{float:left;font:600 10px/1 Consolas,monospace;color:#6ee7ff;letter-spacing:.5px}",
     "#lexam .xreset{float:right;margin-left:8px;padding:3px 7px;border-radius:7px;cursor:pointer;font:600 10px/1 'Segoe UI',Tahoma,Arial,sans-serif;color:#9fc4e8;background:rgba(28,50,92,.9);border:1px solid rgba(96,214,255,.3)}",
     "#lexam .xreset:hover{color:#04121f;background:#8ef3ff}",
+    "#lexam .xtime{float:left;margin-right:8px;font:600 10px/1 Consolas,monospace;color:#9fc4e8;letter-spacing:.5px}",
     "#lexam .xrow.done b{color:#5dffa0}",
     "#lexam .xrow.done i{color:#4e7f66}",
     "#lexam .xrow.done .xgo{opacity:.55}",
@@ -1071,6 +1072,41 @@
   });
   if (head) head.appendChild(resetBtn);
 
+  /* ---- 71: how long a full run through the list takes -------------------
+     A demo runs the eleven rows in front of an examiner; the panel counted
+     them but never said how long it took. The clock starts on the first row
+     run, stops when the last one is ticked, and survives a reload; صفّر
+     clears it with the ticks. */
+  var T0KEY = "lumi.checklist.t0", TOTALKEY = "lumi.checklist.total";
+  var timerEl = document.createElement("span");
+  timerEl.className = "xtime";
+  if (head) head.insertBefore(timerEl, count);
+  var startedAt = 0, finishedMs = 0;
+  try { startedAt = +localStorage.getItem(T0KEY) || 0; } catch (e) {}
+  try { finishedMs = +localStorage.getItem(TOTALKEY) || 0; } catch (e) {}
+  function mmss(ms) {
+    var s = Math.max(0, Math.round(ms / 1000));
+    return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+  }
+  function paintTime() {
+    var all = Object.keys(done).length >= rows.length;
+    if (all && startedAt && !finishedMs) {
+      finishedMs = Date.now() - startedAt;
+      try { localStorage.setItem(TOTALKEY, String(finishedMs)); } catch (e) {}
+    }
+    if (all && finishedMs) {
+      timerEl.textContent = "⏱ " + mmss(finishedMs);
+      timerEl.title = "زمن الجولة الكاملة · المسافة من أول حركة لآخرها";
+    } else if (startedAt) {
+      timerEl.textContent = "⏱ " + mmss(Date.now() - startedAt);
+      timerEl.title = "الوقت من أول حركة · بيتوقف لما تخلص القايمة";
+    } else {
+      timerEl.textContent = "";
+      timerEl.title = "";
+    }
+  }
+  setInterval(function () { if (startedAt && !finishedMs) paintTime(); }, 1000);
+
   function paint() {
     var n = 0;
     rows.forEach(function (row, i) {
@@ -1079,6 +1115,7 @@
       row.classList.toggle("done", on);
     });
     count.textContent = num(n) + " / " + num(rows.length);
+    paintTime();
   }
 
   function store() {
@@ -1093,11 +1130,18 @@
     var row = go.closest(".xrow");
     var i = rows.indexOf(row);
     if (i < 0) return;
-    if (!done[i]) { done[i] = 1; store(); paint(); }
+    if (!done[i]) {
+      if (!startedAt) { startedAt = Date.now(); finishedMs = 0; try { localStorage.setItem(T0KEY, String(startedAt)); localStorage.removeItem(TOTALKEY); } catch (e) {} }
+      done[i] = 1; store(); paint();
+    }
   }, true);
 
   paint();
-  window.lumiChecklist = { done: function () { return Object.keys(done).length; }, reset: function () { done = {}; store(); paint(); } };
+  window.lumiChecklist = { done: function () { return Object.keys(done).length; }, reset: function () {
+    done = {}; startedAt = 0; finishedMs = 0;
+    try { localStorage.removeItem(T0KEY); localStorage.removeItem(TOTALKEY); } catch (e) {}
+    store(); paint();
+  } };
 })();
 
 /* ==========================================================================
