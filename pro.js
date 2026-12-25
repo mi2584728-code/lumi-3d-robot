@@ -434,6 +434,44 @@
   button("lpro-share", t("share"), "copy link", shareView);
   button("lpro-light-btn", t("light"), "6 colours", lightPicker);
   button("lpro-photo", t("photo"), "PNG", framedPhoto);
+
+  /* ---- 89: photo mode - the scene alone --------------------------------
+     The photo button saves a framed PNG, but there was no way to look at the
+     scene without the interface over it: on a phone that is most of the
+     screen. This hides every panel, lifts the exposure a little, and leaves
+     one small way out for a touch screen (Esc works too). */
+  var photoMode = false, photoSaved = [];
+  var PHOTO_HIDE = ["hud","ltools","lpro","lab","lpad","dock","lcap","lread","lexam","brand","mdockbtn","lpro-fps","lpro-exit"];
+  var pmExit = document.createElement("button");
+  pmExit.id = "lpro-photo-exit";
+  pmExit.type = "button";
+  pmExit.textContent = "✕ خروج من وضع الصورة";
+  pmExit.style.cssText = "display:none;position:fixed;top:14px;right:14px;z-index:60;padding:9px 13px;border-radius:10px;cursor:pointer;font:600 12px/1 'Segoe UI',Tahoma,Arial,sans-serif;color:#04121f;background:#8ef3ff;border:0";
+  document.body.appendChild(pmExit);
+  function setPhotoMode(on) {
+    photoMode = !!on;
+    var cv = document.getElementById("glcanvas");
+    if (photoMode) {
+      photoSaved = [];
+      PHOTO_HIDE.forEach(function (id) {
+        var e = document.getElementById(id);
+        if (!e || e.style.display === "none") return;
+        photoSaved.push([e, e.style.display]);
+        e.style.display = "none";
+      });
+      if (cv) cv.style.filter = "brightness(1.12) contrast(1.06) saturate(1.04)";
+      pmExit.style.display = "block";
+      if (typeof toast === "function") toast("وضع الصورة · Esc أو الزر للخروج");
+    } else {
+      photoSaved.forEach(function (p) { p[0].style.display = p[1] || ""; });
+      photoSaved = [];
+      if (cv) cv.style.filter = "";
+      pmExit.style.display = "none";
+    }
+  }
+  pmExit.addEventListener("click", function () { setPhotoMode(false); });
+  addEventListener("keydown", function (e) { if (e.key === "Escape" && photoMode) setPhotoMode(false); });
+  button("lpro-photomode", "وضع الصورة", "UI off", function () { setPhotoMode(!photoMode); });
   button("lpro-fps-btn", t("fps"), "render speed", toggleFps);
   button("lpro-reset", t("reset"), "back to start", resetAll);
 
