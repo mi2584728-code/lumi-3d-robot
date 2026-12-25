@@ -628,6 +628,10 @@
       var topC = hudEl ? Math.round(hudEl.getBoundingClientRect().bottom) + 8 : 58;
       tools.style.top = topC + "px";
       tools.style.transform = "none";
+      /* the thumb pad sits at bottom 118 with height 134 on a phone, and the pad
+         rect can be read before that CSS lands, so keep a deterministic floor
+         too: nothing below (innerHeight - 260) */
+      floor = Math.min(floor, innerHeight - 260);
       if (floor - topC > 160) {
         tools.style.maxHeight = Math.round(floor - topC) + "px";
         tools.style.overflowY = "auto";
