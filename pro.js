@@ -71,6 +71,15 @@
     "#lpro .pb small{display:none}",
     "#lpad{bottom:118px}",
     "}",
+    /* Measured 25 Dec at 390x844: #lcap is pinned with left:50% only, so on a
+       phone it is shrink-to-fit in the right half - 195 wide and 432 tall - and
+       it lay over the lab, the rail, the pad and the demo panel. A tour is a
+       guided walkthrough, so on a compact screen the caption takes the width and
+       the working panels step out of it. */
+    "@media (max-width:759px),(max-height:520px){",
+    "#lcap{left:8px;right:8px;transform:none;bottom:100px;max-width:none;max-height:44vh;overflow:auto}",
+    "body:has(#lcap.on) #ltools, body:has(#lcap.on) #lpad, body:has(#lcap.on) #lab, body:has(#lcap.on) #lpro{display:none}",
+    "}",
     "body.lpro-present #dock, body.lpro-present #credit, body.lpro-present #ltools, body.lpro-present #lpad,",
     "body.lpro-present #hud, body.lpro-present #lpro, body.lpro-present #lpro-fps { display: none !important; }",
     "body.lpro-present #lpro-exit { display: flex !important; }",
