@@ -642,6 +642,12 @@
     var d = document.getElementById("dock");
     if (rd && d) rd.style.bottom = (Math.round(d.getBoundingClientRect().height) + 12) + "px";
     var hud = document.getElementById("hud");
+    /* measure the column without a cap, or a pass that already clamped it reads
+       its own clamp back, decides it fits, and clears the cap - which is exactly
+       what happened at 1440x900 on 25 Dec: the rail went from 677 back to 1168
+       and hung 369px below the bottom edge. */
+    tools.style.maxHeight = "";
+    tools.style.overflowY = "";
     var colH = Math.round(tools.getBoundingClientRect().height) || 160;
     var dockTop = d ? Math.round(d.getBoundingClientRect().top) : innerHeight;
     /* the panel above ends somewhere different in each mode, so the column
