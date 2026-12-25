@@ -441,7 +441,14 @@
      screen. This hides every panel, lifts the exposure a little, and leaves
      one small way out for a touch screen (Esc works too). */
   var photoMode = false, photoSaved = [];
-  var PHOTO_HIDE = ["hud","ltools","lpro","lab","lpad","dock","lcap","lread","lexam","brand","mdockbtn","lpro-fps","lpro-exit"];
+  var PHOTO_HIDE = ["hud","ltools","lpro","lab","lpad","dock","lcap","lread","lexam","brand","mdockbtn","lpro-fps","lpro-exit","lpro-light","lumihint","lgestures"];
+  /* the canvas is sized to leave room for the dock, so hiding the dock alone
+     left a black band across the bottom of a photo. It takes the screen while
+     the mode is on, and a resize event makes script.js resize the drawing
+     buffer to match, so the picture is not stretched. */
+  var pmCss = document.createElement("style");
+  pmCss.textContent = "body.photo-mode #glcanvas{height:100vh !important;top:0 !important;bottom:0 !important}";
+  document.head.appendChild(pmCss);
   var pmExit = document.createElement("button");
   pmExit.id = "lpro-photo-exit";
   pmExit.type = "button";
@@ -461,12 +468,16 @@
       });
       if (cv) cv.style.filter = "brightness(1.12) contrast(1.06) saturate(1.04)";
       pmExit.style.display = "block";
+      document.body.classList.add("photo-mode");
+      dispatchEvent(new Event("resize"));
       if (typeof toast === "function") toast("وضع الصورة · Esc أو الزر للخروج");
     } else {
       photoSaved.forEach(function (p) { p[0].style.display = p[1] || ""; });
       photoSaved = [];
       if (cv) cv.style.filter = "";
       pmExit.style.display = "none";
+      document.body.classList.remove("photo-mode");
+      dispatchEvent(new Event("resize"));
     }
   }
   pmExit.addEventListener("click", function () { setPhotoMode(false); });
