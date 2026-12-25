@@ -789,6 +789,27 @@
     numBtn.classList.toggle("on", numbersOn);
     placeTools();
   });
+
+  /* ---- 83: the reduce-motion switch ------------------------------------
+     The switch itself lives in script.js (window.lumiCalm) because the motion
+     it calms is decided there; this is the button that reaches it. */
+  if (window.lumiCalm) {
+    var calmBtn = document.createElement("button");
+    calmBtn.className = "lbtn";
+    calmBtn.type = "button";
+    calmBtn.id = "lcalm";
+    calmBtn.textContent = "حركة أقل";
+    calmBtn.title = "يقفل الجولة الافتتاحية والحركات التلقائية";
+    function paintCalm() { calmBtn.classList.toggle("on", window.lumiCalm.on()); }
+    calmBtn.addEventListener("click", function () {
+      window.lumiCalm.set(!window.lumiCalm.on());
+      paintCalm();
+      toast(window.lumiCalm.on() ? "الحركة التلقائية اتقفلت" : "الحركة التلقائية رجعت");
+    });
+    paintCalm();
+    if (tools && tools.firstChild) tools.insertBefore(calmBtn, tools.firstChild);
+    else if (tools) tools.appendChild(calmBtn);
+  }
   tools.appendChild(numBtn);
   placeTools();
 

@@ -1206,11 +1206,30 @@ const BLINK = { t: 0, next: 1.8 + Math.random() * 2.2, k: 1, dbl: false };
 // once nobody has touched him for a few seconds he glances around the room, and
 // the beam on his visor sweeps with him
 // left alone for a long while he stretches: both arms up, head back, then relaxes
+/* ---- 83: a reduce-motion switch ---------------------------------------
+   The page had no answer to prefers-reduced-motion at all: the opening sweep,
+   the idle stretch, the head glances and the slow camera drift all ran for
+   everyone. This is the switch the ideas list asked for, and it starts on by
+   itself for a device that asks for less motion. The choice is remembered. */
+const CALM = { on: false };
+try {
+  var calmSaved = localStorage.getItem("lumi.calm.v1");
+  if (calmSaved === "1") CALM.on = true;
+  else if (calmSaved !== "0" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) CALM.on = true;
+} catch (e) { /* private mode: the default stands */ }
+window.lumiCalm = {
+  on: function () { return CALM.on; },
+  set: function (v) {
+    CALM.on = !!v;
+    try { localStorage.setItem("lumi.calm.v1", CALM.on ? "1" : "0"); } catch (e) {}
+    if (CALM.on) { STRETCH.t = -1; STRETCH.k = 0; GLANCE.yaw = 0; GLANCE.pitch = 0; if (intro.on) endIntro(); }
+  }
+};
 const STRETCH = { k: 0, t: -1, next: 11 };
 function stepStretch(dt) {
   const idle = clock - lastInput;
   if (STRETCH.t < 0) {
-    if (idle > STRETCH.next && mode === "play" && !intro.on && !greet.on && !JUMP.on && L.speed < 0.05) STRETCH.t = 0;
+    if (!CALM.on && idle > STRETCH.next && mode === "play" && !intro.on && !greet.on && !JUMP.on && L.speed < 0.05) STRETCH.t = 0;
     STRETCH.k += (0 - STRETCH.k) * Math.min(1, dt * 6);
     return;
   }
@@ -1224,7 +1243,7 @@ function stepGlance(dt) {
   GLANCE.t += dt;
   const idle = clock - lastInput;
   let wy = 0, wp = 0;
-  if (idle > 3.0 && mode === "play" && !intro.on) {
+  if (!CALM.on && idle > 3.0 && mode === "play" && !intro.on) {
     wy = Math.sin(GLANCE.t * 0.62) * 0.40 + Math.sin(GLANCE.t * 1.51 + 0.7) * 0.13;
     wp = Math.sin(GLANCE.t * 0.41 + 2.0) * 0.12;
   }
@@ -2050,7 +2069,7 @@ function update(dt) {
   if (mode === "play") {
     // left alone for a while, the camera takes a slow walk round the robot so
     // the scene never sits still; the first drag, key or click takes it back
-    if (!intro.on && !greet.on && clock - lastInput > 8) L.camYaw += dt * 0.06;
+    if (!CALM.on && !intro.on && !greet.on && clock - lastInput > 8) L.camYaw += dt * 0.06;
     const cp = Math.cos(L.camPitch);
     eye = [L.x + Math.sin(L.camYaw) * L.camDist * cp,
            1.5 + Math.sin(L.camPitch) * L.camDist,
@@ -2637,7 +2656,7 @@ function frame(ms) {
 
 function start() {
   // a plain visit plays the 15 s intro; #shot / #j / #mode links keep the old behaviour
-  intro.on = Object.keys(params).length === 0;
+  intro.on = !CALM.on && Object.keys(params).length === 0;
   if (intro.on) { L.camDist = 9.6; L.camPitch = 0.40; L.camYaw = 0.66; }
   if (params.shot !== undefined) shotMode = true;
   if (params.ss) { SS = parseFloat(params.ss) || 1; ssUser = true; }
