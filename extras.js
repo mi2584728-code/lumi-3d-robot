@@ -530,7 +530,13 @@
       " #dock.open ~ #lexam { display: none; }" +
       /* a demo panel owns the phone screen, so the pills step out of its way */
       " #tpanel.show ~ #ltools, #spanel.show ~ #ltools," +
-      " #tpanel.show ~ #lpad, #spanel.show ~ #lpad { display: none; } }";
+      " #tpanel.show ~ #lpad, #spanel.show ~ #lpad," +
+      /* measured 25 Dec at 390x844: with the transformation demo open the panel
+         (8..382 by 382..780) still had the motion-lab panel over its right half
+         (202x347) and the studio strip across its bottom edge (374x45). They step
+         out of its way too, the way the pills already do. */
+      " #tpanel.show ~ #lab, #spanel.show ~ #lab," +
+      " #tpanel.show ~ #lpro, #spanel.show ~ #lpro { display: none; } }";
   document.head.appendChild(xcss);
 
   var exam = document.createElement("div");
