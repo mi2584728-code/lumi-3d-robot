@@ -1019,6 +1019,8 @@
   var css = document.createElement("style");
   css.textContent = [
     "#lexam .xcount{float:left;font:600 10px/1 Consolas,monospace;color:#6ee7ff;letter-spacing:.5px}",
+    "#lexam .xreset{float:right;margin-left:8px;padding:3px 7px;border-radius:7px;cursor:pointer;font:600 10px/1 'Segoe UI',Tahoma,Arial,sans-serif;color:#9fc4e8;background:rgba(28,50,92,.9);border:1px solid rgba(96,214,255,.3)}",
+    "#lexam .xreset:hover{color:#04121f;background:#8ef3ff}",
     "#lexam .xrow.done b{color:#5dffa0}",
     "#lexam .xrow.done i{color:#4e7f66}",
     "#lexam .xrow.done .xgo{opacity:.55}",
@@ -1030,6 +1032,23 @@
   var count = document.createElement("span");
   count.className = "xcount";
   if (head) head.appendChild(count);
+  /* ---- 70: a reset for the count, for a fresh demo ----------------------
+     window.lumiChecklist.reset() has been there since the count was added,
+     but nothing on the page called it: a visitor who ran six movements and
+     came back to demo the list again had no way to clear the ticks except
+     emptying localStorage by hand. */
+  var resetBtn = document.createElement("button");
+  resetBtn.type = "button";
+  resetBtn.className = "xreset";
+  resetBtn.textContent = "صفّر";
+  resetBtn.title = "يرجّع العدّاد لأول مرة قبل العرض";
+  resetBtn.setAttribute("aria-label", "تصفير عدّاد المتطلبات");
+  resetBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    window.lumiChecklist.reset();
+    if (typeof toast === "function") toast("العدّاد اتصفّر · جاهز للعرض");
+  });
+  if (head) head.appendChild(resetBtn);
 
   function paint() {
     var n = 0;
