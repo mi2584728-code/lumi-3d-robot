@@ -133,6 +133,8 @@
       var md = document.getElementById("mdockbtn");
       var rr = rail ? rail.getBoundingClientRect() : null;
       var floorY = md ? md.getBoundingClientRect().top - 8 : innerHeight - 70;
+      var strip = document.getElementById("lpro");
+      if (strip) { var sr = strip.getBoundingClientRect(); if (sr.height > 10 && sr.height < 120 && sr.top > 200) floorY = Math.min(floorY, sr.top - 8); }
       var hudEl = document.getElementById("hud");
       var topC = hudEl ? Math.round(hudEl.getBoundingClientRect().bottom) + 8 : 84;
       var padEl = document.getElementById("lpad");

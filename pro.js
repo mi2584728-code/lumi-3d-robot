@@ -60,6 +60,17 @@
     "  background: rgba(6, 14, 30, .95); border: 1px solid rgba(96, 214, 255, .3); border-radius: 12px; padding: 10px; }",
     "#lpro-light.on { display: flex; }",
     "#lpro-light button { font: 600 11px/1 'Segoe UI', Tahoma, Arial, sans-serif; padding: 7px 10px; border-radius: 8px; cursor: pointer; color: #d6ecff; background: rgba(255,255,255,.06); border: 1px solid rgba(96, 214, 255, .25); }",
+    /* Measured 25 Dec at 390x844: the studio column and the tools column shared
+       the same left edge and the same vertical centre, so the studio ten buttons
+       sat on top of the tools twenty-nine and the whole tools rail was unreachable
+       on a phone. On a compact screen the studio buttons become a strip above the
+       dock button instead of a second column. */
+    "@media (max-width:759px),(max-height:520px){",
+    "#lpro{left:8px;right:8px;top:auto;bottom:58px;transform:none;flex-direction:row;gap:6px;overflow-x:auto;overflow-y:hidden;padding:4px 2px;-webkit-overflow-scrolling:touch}",
+    "#lpro .pb{flex:0 0 auto;padding:7px 9px}",
+    "#lpro .pb small{display:none}",
+    "#lpad{bottom:118px}",
+    "}",
     "body.lpro-present #dock, body.lpro-present #credit, body.lpro-present #ltools, body.lpro-present #lpad,",
     "body.lpro-present #hud, body.lpro-present #lpro, body.lpro-present #lpro-fps { display: none !important; }",
     "body.lpro-present #lpro-exit { display: flex !important; }",
